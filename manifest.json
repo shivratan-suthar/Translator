@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Sentence-by-Sentence Translator",
+  "description": "Translate pasted text one sentence at a time in the Chrome Side Panel.",
+  "version": "2.0",
+  "default_locale": "en",
+  "permissions": [
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://translate.googleapis.com/*"
+  ],
+  "action": {
+    "default_icon": {
+      "16": "assets/images/icon16.png",
+      "32": "assets/images/icon32.png",
+      "48": "assets/images/icon48.png",
+      "128": "assets/images/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/images/icon16.png",
+    "32": "assets/images/icon32.png",
+    "48": "assets/images/icon48.png",
+    "128": "assets/images/icon128.png"
+  },
+  "background": {
+    "service_worker": "assets/js/background.js"
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  }
+}
