@@ -19,6 +19,7 @@
       flex-direction: column;
       padding: 16px;
       gap: 14px;
+      transition: color 0.2s ease;
     }
 
     /* Top Header */
@@ -36,7 +37,7 @@
     .header-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .lang-badge {
       font-size: 11px;
@@ -46,14 +47,31 @@
       padding: 4px 8px;
       border-radius: 6px;
     }
+    .pill-btn {
+      background: #181818;
+      color: #a3a3a3;
+      border: 1px solid #262626;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover {
+      background: #242424;
+      color: #ffffff;
+      border-color: #404040;
+    }
     .icon-btn {
       background: #181818;
       color: #a3a3a3;
       border: 1px solid #262626;
       border-radius: 8px;
-      width: 32px;
-      height: 32px;
-      font-size: 15px;
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -67,8 +85,8 @@
       border-color: #404040;
     }
 
-    /* Organized Settings Drawer */
-    .settings-panel {
+    /* Settings Drawer */
+    .drawer-panel {
       background: #141414;
       border: 1px solid #262626;
       border-radius: 10px;
@@ -76,11 +94,19 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      max-height: 320px;
+      overflow-y: auto;
     }
     .setting-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
     .setting-label {
       font-size: 11px;
@@ -103,6 +129,49 @@
       background: #222222;
       width: 100%;
     }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #242424;
+      border: 1px solid #333333;
+      border-radius: 20px;
+      transition: 0.2s;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #8a8a8a;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider {
+      background-color: #1e293b;
+      border-color: #3b82f6;
+    }
+    .switch input:checked + .slider:before {
+      transform: translateX(16px);
+      background-color: #60a5fa;
+    }
+
     select,
     .setting-input {
       width: 100%;
@@ -113,27 +182,16 @@
       padding: 7px 10px;
       font-size: 13px;
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, color 0.2s;
     }
-    select {
-      cursor: pointer;
-    }
-    select:hover,
-    select:focus,
-    .setting-input:hover,
-    .setting-input:focus {
+    select { cursor: pointer; }
+    select:hover, select:focus, .setting-input:hover, .setting-input:focus {
       border-color: #404040;
     }
-    .setting-input:focus {
-      border-color: #3b82f6;
-    }
-    .setting-input::placeholder {
-      color: #4a4a4a;
-    }
-    .add-row {
-      display: flex;
-      gap: 6px;
-    }
+    .setting-input:focus { border-color: #3b82f6; }
+    .setting-input::placeholder { color: #4a4a4a; }
+
+    .add-row { display: flex; gap: 6px; }
     .add-row input {
       flex: 1;
       background: #0f0f0f;
@@ -143,14 +201,8 @@
       padding: 7px 10px;
       font-size: 13px;
       outline: none;
-      transition: border-color 0.15s;
     }
-    .add-row input:focus {
-      border-color: #3b82f6;
-    }
-    .add-row input::placeholder {
-      color: #4a4a4a;
-    }
+    .add-row input:focus { border-color: #3b82f6; }
     .add-btn {
       background: #222222;
       color: #ffffff;
@@ -160,20 +212,10 @@
       height: 32px;
       font-size: 16px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s;
     }
-    .add-btn:hover {
-      background: #2e2e2e;
-    }
-    .chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 2px;
-    }
+    .add-btn:hover { background: #2e2e2e; }
+
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
     .chip {
       background: #1d1d1d;
       border: 1px solid #2e2e2e;
@@ -191,17 +233,17 @@
       color: #737373;
       font-size: 13px;
       cursor: pointer;
-      padding: 0;
-      line-height: 1;
     }
-    .chip button:hover {
-      color: #ef4444;
-    }
+    .chip button:hover { color: #ef4444; }
 
-    /* Input Box */
+    /* Input Box + Cache Progress Bar Wrapper */
+    .input-wrapper {
+      display: flex;
+      flex-direction: column;
+    }
     textarea {
       width: 100%;
-      height: 92px;
+      height: 88px;
       background: #161616;
       color: #f5f5f5;
       border: 1px solid #262626;
@@ -211,13 +253,85 @@
       line-height: 1.5;
       resize: none;
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, color 0.2s;
     }
-    textarea:focus {
+    textarea:focus { border-color: #3b82f6; }
+    textarea::placeholder { color: #525252; }
+
+    /* Green Cache Progress Bar (2px below input text) */
+    .cache-progress-track {
+      width: 100%;
+      height: 3px;
+      background: #1f1f1f;
+      border-radius: 99px;
+      margin-top: 2px;
+      overflow: hidden;
+    }
+    .cache-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Home Recents View (Shown below input when loaded) */
+    .recents-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-top: 2px;
+    }
+    .recents-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .recent-item {
+      background: #161616;
+      border: 1px solid #262626;
+      border-radius: 9px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .recent-item:hover {
+      background: #1e1e1e;
       border-color: #3b82f6;
     }
-    textarea::placeholder {
-      color: #525252;
+    .recent-preview {
+      font-size: 13px;
+      color: #e5e5e5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #737373;
+    }
+    .offline-pill {
+      color: #4ade80;
+      font-weight: 500;
+    }
+    .empty-recents {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4a4a4a;
+      font-size: 13px;
+      border: 1px dashed #222222;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
     }
 
     /* Reader Area */
@@ -226,7 +340,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 18px;
+      gap: 16px;
       padding: 8px 4px;
       overflow-y: auto;
     }
@@ -235,18 +349,51 @@
       line-height: 1.6;
       color: #a3a3a3;
       cursor: text;
+      transition: color 0.2s ease;
     }
     .divider {
       height: 1px;
       background: #1f1f1f;
       width: 100%;
     }
+    .translated-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
     .translated {
+      flex: 1;
       font-size: 18px;
       line-height: 1.6;
       color: #ffffff;
       font-weight: 450;
       cursor: text;
+      transition: color 0.2s ease;
+    }
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid #262626;
+      color: #737373;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .refresh-btn:hover:not(:disabled) {
+      color: #ffffff;
+      border-color: #404040;
+      background: #1c1c1c;
+    }
+    .refresh-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
     }
     .placeholder-text {
       color: #404040;
@@ -272,7 +419,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, color 0.2s;
     }
     .nav-btn:hover:not(:disabled) {
       background: #242424;
@@ -282,11 +429,99 @@
       opacity: 0.25;
       cursor: default;
     }
-    .counter {
+
+    /* Direct Sentence Input Counter */
+    .counter-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 12px;
-      color: #666666;
-      letter-spacing: 0.05em;
+      color: #737373;
     }
+    .sentence-input {
+      width: 48px;
+      background: #161616;
+      color: #ededed;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 12px;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: color 0.2s;
+    }
+    .sentence-input::-webkit-outer-spin-button,
+    .sentence-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .sentence-input:focus {
+      border-color: #3b82f6;
+    }
+    .sentence-input:disabled {
+      opacity: 0.4;
+    }
+
+    /* Night Mode: Dimmed whitish-black text palette (low glare on dark background) */
+    body.night-mode {
+      color: #6e6e6e;
+    }
+    body.night-mode .app-title,
+    body.night-mode .setting-label {
+      color: #5e5e5e;
+    }
+    body.night-mode .lang-badge,
+    body.night-mode .pill-btn,
+    body.night-mode .icon-btn,
+    body.night-mode .nav-btn,
+    body.night-mode .sentence-input,
+    body.night-mode select,
+    body.night-mode .setting-input,
+    body.night-mode .add-row input,
+    body.night-mode .add-btn,
+    body.night-mode .chip {
+      color: #6b6b6b;
+    }
+    body.night-mode .pill-btn:hover,
+    body.night-mode .icon-btn:hover,
+    body.night-mode .icon-btn.active,
+    body.night-mode .nav-btn:hover:not(:disabled),
+    body.night-mode .refresh-btn:hover:not(:disabled) {
+      color: #8a8a8a;
+    }
+    body.night-mode textarea {
+      color: #6b6b6b;
+    }
+    body.night-mode textarea::placeholder,
+    body.night-mode .setting-input::placeholder {
+      color: #3a3a3a;
+    }
+    body.night-mode .recent-preview {
+      color: #6e6e6e;
+    }
+    body.night-mode .recent-meta,
+    body.night-mode .counter-box {
+      color: #525252;
+    }
+    body.night-mode .offline-pill,
+    body.night-mode .cache-progress-fill {
+      background: #166534;
+    }
+    body.night-mode .offline-pill {
+      background: transparent;
+      color: #3b7a57;
+    }
+    body.night-mode .original {
+      color: #5c5c5c;
+    }
+    body.night-mode .translated {
+      color: #7d7d7d;
+    }
+    body.night-mode .placeholder-text {
+      color: #383838;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -296,23 +531,30 @@
   <div class="top-bar">
     <span class="app-title">Sentence Translator</span>
     <div class="header-meta">
+      <button id="showRecentsBtn" class="pill-btn hidden" title="Save progress & return to Home">HOME</button>
       <span id="langBadge" class="lang-badge">Hindi</span>
       <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
     </div>
   </div>
 
-  <div id="settingsPanel" class="settings-panel hidden">
+  <!-- Settings Drawer -->
+  <div id="settingsPanel" class="drawer-panel hidden">
+    <div class="setting-row">
+      <div class="setting-group" style="gap: 2px;">
+        <span class="setting-label">Night Mode</span>
+        <span class="setting-hint">Dim text for low-glare reading</span>
+      </div>
+      <label class="switch" title="Toggle Night Mode">
+        <input type="checkbox" id="nightModeToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-divider"></div>
+
     <div class="setting-group">
       <label class="setting-label" for="targetLang">Target Language</label>
-      <select id="targetLang">
-        <option value="hi">Hindi</option>
-        <option value="en">English</option>
-        <option value="es">Spanish</option>
-        <option value="fr">French</option>
-        <option value="de">German</option>
-        <option value="ja">Japanese</option>
-        <option value="ar">Arabic</option>
-      </select>
+      <select id="targetLang"></select>
     </div>
 
     <div class="setting-divider"></div>
@@ -333,24 +575,49 @@
         <span class="setting-hint">use \n for new line</span>
       </div>
       <div class="add-row">
-        <input type="text" id="newSplitterInput" placeholder="e.g. . or । or ; or \n" />
+        <input type="text" id="newSplitterInput" placeholder="e.g. . or , or । or ; or \n" />
         <button id="addSplitterBtn" class="add-btn" title="Add splitter">+</button>
       </div>
       <div id="splitterChips" class="chip-list"></div>
     </div>
   </div>
 
-  <textarea id="inputText" placeholder="Paste text here..."></textarea>
-
-  <div class="reader">
-    <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
-    <div class="divider"></div>
-    <div id="translatedSentence" class="translated placeholder-text">—</div>
+  <!-- Input Text Box & 2px-below Green Cache Progress Bar -->
+  <div class="input-wrapper">
+    <textarea id="inputText" placeholder="Paste or type text here..."></textarea>
+    <div id="cacheProgressTrack" class="cache-progress-track hidden" title="0 / 0 cached">
+      <div id="cacheProgressFill" class="cache-progress-fill"></div>
+    </div>
   </div>
 
-  <div class="nav">
+  <!-- Recent 5 Translations (Visible on load / when input is empty) -->
+  <div id="recentsSection" class="recents-section">
+    <div class="setting-label">
+      <span>Recent Translations (Last 5)</span>
+      <span class="setting-hint">Saved offline</span>
+    </div>
+    <div id="recentsList" class="recents-list"></div>
+  </div>
+
+  <!-- Translation Reader (Visible when text is entered or a recent item is clicked) -->
+  <div id="readerArea" class="reader hidden">
+    <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
+    <div class="divider"></div>
+    <div class="translated-row">
+      <div id="translatedSentence" class="translated placeholder-text">—</div>
+      <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation (Visible alongside Reader) -->
+  <div id="navBar" class="nav hidden">
     <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
-    <span id="counter" class="counter">0 / 0</span>
+
+    <div class="counter-box">
+      <input type="number" id="sentenceInput" class="sentence-input" min="0" value="0" disabled title="Enter sentence number and press Enter" />
+      <span>/ <span id="totalSentences">0</span></span>
+    </div>
+
     <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
   </div>
 
