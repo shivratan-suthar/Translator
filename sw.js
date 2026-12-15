@@ -1,11 +1,12 @@
-const CACHE_NAME = "sentence-translator-v1";
+const CACHE_NAME = "sentence-translator-v2.5";
 const ASSETS = [
   "./",
   "./index.html",
+  "./assets/js/compromise.min.js",
   "./assets/js/custom.js"
 ];
 
-// Cache app files on first visit
+// Cache all core app files (including local Compromise.js) on install
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
@@ -13,7 +14,7 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// Clean up old caches when updated
+// Clean up old v1 caches immediately when updated
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -23,7 +24,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first for app files (always gets latest version when online, falls back to cache offline)
+// Network-first for same-origin app files (always grabs latest when online, falls back to cache offline)
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
@@ -33,8 +34,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
           return res;
         })
         .catch(() => caches.match(event.request))
