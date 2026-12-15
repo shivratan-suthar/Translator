@@ -1,9 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Sentence-by-Sentence Translator",
-  "description": "Translate pasted text one sentence at a time in the Chrome Side Panel.",
-  "version": "2.0",
-  "default_locale": "en",
+  "description": "Translate pasted text one sentence or thought-chunk at a time in the Chrome Side Panel.",
+  "version": "2.2",
   "permissions": [
     "sidePanel",
     "storage"
