@@ -371,7 +371,7 @@
       transition: color 0.2s ease;
     }
 
-    /* Double-space Constituent Phrase Gap (replaces | without visual clutter) */
+    /* Double-space Constituent Phrase Gap */
     .phrase-gap {
       display: inline-block;
       width: 0.72em;
@@ -906,18 +906,14 @@
     </div>
   </div>
 
-  <!-- Load local Compromise.js inside Chrome Extension, or jsDelivr CDN on standalone web (prevents 404 console errors) -->
-  <script>
-    (function loadNlpEngine() {
-      const isExt = typeof chrome !== 'undefined' && Boolean(chrome.runtime && chrome.runtime.id);
-      const s = document.createElement('script');
-      s.src = isExt
-        ? 'assets/js/compromise.min.js'
-        : 'https://cdn.jsdelivr.net/npm/compromise@14.14.3/builds/compromise.min.js';
-      s.async = false;
-      document.head.appendChild(s);
-    })();
-  </script>
+  <!-- Load local Compromise.js synchronously before custom.js (works offline in both Extension & GitHub Pages PWA) -->
+  <script src="assets/js/compromise.min.js"></script>
   <script src="assets/js/custom.js"></script>
+  <script>
+    const isExt = typeof chrome !== 'undefined' && Boolean(chrome.runtime && chrome.runtime.id);
+    if (!isExt && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
 </body>
 </html>
