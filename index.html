@@ -932,7 +932,7 @@
       showView("workspace");
     });
 
-    // 10-Minute Focus Timer & 30s Fade-to-Black Break
+    // 10-Minute Focus Timer & 30s Fade-to-Black Break (runs only when text is in the input box)
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
       const BREAK_HOLD_MS = 30 * 1000;
@@ -941,6 +941,7 @@
       const fillEl = document.getElementById("focusTimerFill");
       const resetBtn = document.getElementById("focusTimerResetBtn");
       const overlayEl = document.getElementById("breakOverlay");
+      const inputEl = document.getElementById("inputText");
 
       let elapsedSec = 0;
       let inBreak = false;
@@ -974,8 +975,17 @@
       }
 
       resetBtn.addEventListener("click", resetTimer);
+
+      inputEl.addEventListener("input", () => {
+        if (!inputEl.value.trim()) resetTimer();
+      });
+
       setInterval(() => {
         if (inBreak) return;
+        if (!inputEl.value.trim()) {
+          if (elapsedSec !== 0) resetTimer();
+          return;
+        }
         elapsedSec += 1;
         updateBar();
         if (elapsedSec >= FOCUS_DURATION_SEC) startBreak();
