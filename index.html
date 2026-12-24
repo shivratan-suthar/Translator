@@ -47,6 +47,21 @@
       padding: 4px 8px;
       border-radius: 6px;
     }
+    .streak-badge {
+      font-size: 11px;
+      color: #8a8a8a;
+      background: #171717;
+      border: 1px solid #262626;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .streak-badge.earned {
+      color: #4ade80;
+      border-color: #166534;
+    }
     .pill-btn {
       background: #181818;
       color: #a3a3a3;
@@ -85,7 +100,7 @@
       border-color: #404040;
     }
 
-    /* Settings Drawer */
+    /* Settings & History Drawers */
     .drawer-panel {
       background: #141414;
       border: 1px solid #262626;
@@ -94,7 +109,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 320px;
+      max-height: 340px;
       overflow-y: auto;
     }
     .setting-group {
@@ -128,6 +143,84 @@
       height: 1px;
       background: #222222;
       width: 100%;
+    }
+
+    /* History Stats & 24h Bars */
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-card {
+      background: #0f0f0f;
+      border: 1px solid #222222;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e5e5e5;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: #737373;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .history-day {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .history-day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #a3a3a3;
+    }
+    .history-day-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #737373;
+    }
+    .streak-mark {
+      color: #4ade80;
+      font-weight: 600;
+    }
+    .day-bar-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: #1b1b1b;
+      border: 1px solid #242424;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .day-bar-segment {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #22c55e;
+      opacity: 0.85;
+    }
+    .hour-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: #525252;
+      padding: 0 1px;
     }
 
     /* Toggle Switch */
@@ -275,7 +368,7 @@
       transition: width 0.25s ease;
     }
 
-    /* Ultra-subtle 10-minute focus timer line */
+    /* Subtle 10-minute focus timer line (20% brighter) */
     .focus-timer-row {
       display: flex;
       align-items: center;
@@ -299,7 +392,7 @@
     .focus-timer-reset {
       background: transparent;
       border: none;
-      color: #dddbdc;
+      color: #242424;
       font-size: 10px;
       line-height: 1;
       cursor: pointer;
@@ -524,6 +617,7 @@
       color: #5e5e5e;
     }
     body.night-mode .lang-badge,
+    body.night-mode .streak-badge,
     body.night-mode .pill-btn,
     body.night-mode .icon-btn,
     body.night-mode .nav-btn,
@@ -534,6 +628,13 @@
     body.night-mode .add-btn,
     body.night-mode .chip {
       color: #6b6b6b;
+    }
+    body.night-mode .streak-badge.earned,
+    body.night-mode .streak-mark {
+      color: #3b7a57;
+    }
+    body.night-mode .day-bar-segment {
+      background: #166534;
     }
     body.night-mode .pill-btn:hover,
     body.night-mode .icon-btn:hover,
@@ -549,11 +650,15 @@
     body.night-mode .setting-input::placeholder {
       color: #3a3a3a;
     }
-    body.night-mode .recent-preview {
+    body.night-mode .recent-preview,
+    body.night-mode .stat-value {
       color: #6e6e6e;
     }
     body.night-mode .recent-meta,
-    body.night-mode .counter-box {
+    body.night-mode .counter-box,
+    body.night-mode .history-day-header,
+    body.night-mode .history-day-meta,
+    body.night-mode .stat-label {
       color: #525252;
     }
     body.night-mode .offline-pill,
@@ -565,7 +670,7 @@
       color: #3b7a57;
     }
     body.night-mode .focus-timer-fill {
-      background: #181818;
+      background: #3d3d3d;
     }
     body.night-mode .original {
       color: #5c5c5c;
@@ -587,7 +692,9 @@
     <span class="app-title">Sentence Translator</span>
     <div class="header-meta">
       <button id="showRecentsBtn" class="pill-btn hidden" title="Save progress & return to Home">HOME</button>
+      <span id="streakBadge" class="streak-badge" title="Daily streak (1h goal per day)">🔥 0</span>
       <span id="langBadge" class="lang-badge">Hindi</span>
+      <button id="historyBtn" class="icon-btn" title="Usage History">◷</button>
       <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
     </div>
   </div>
@@ -635,6 +742,33 @@
       </div>
       <div id="splitterChips" class="chip-list"></div>
     </div>
+  </div>
+
+  <!-- Usage History & Streak Drawer -->
+  <div id="historyPanel" class="drawer-panel hidden">
+    <div class="setting-label">
+      <span>Daily Usage & Streak</span>
+      <span class="setting-hint">Goal: 1h / day</span>
+    </div>
+
+    <div class="history-stats">
+      <div class="stat-card">
+        <span id="statStreak" class="stat-value">0 days</span>
+        <span class="stat-label">Streak</span>
+      </div>
+      <div class="stat-card">
+        <span id="statAverage" class="stat-value">0m</span>
+        <span class="stat-label">Daily Avg</span>
+      </div>
+      <div class="stat-card">
+        <span id="statTotal" class="stat-value">0m</span>
+        <span class="stat-label">Total Use</span>
+      </div>
+    </div>
+
+    <div class="setting-divider"></div>
+
+    <div id="historyList" class="history-list"></div>
   </div>
 
   <!-- Input Text Box, Cache Progress Bar & Subtle 10m Timer Line -->
@@ -691,10 +825,11 @@
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
+    // 10-Minute Focus Timer & 30s Fade-to-Black Break
     (() => {
-      const FOCUS_DURATION_SEC = 10 * 60; // 10 minutes
-      const BREAK_HOLD_MS = 30 * 1000;    // 30 seconds full black
-      const FADE_MS = 3 * 1000;           // 3 seconds fade in / out
+      const FOCUS_DURATION_SEC = 10 * 60;
+      const BREAK_HOLD_MS = 30 * 1000;
+      const FADE_MS = 3 * 1000;
 
       const fillEl = document.getElementById("focusTimerFill");
       const resetBtn = document.getElementById("focusTimerResetBtn");
@@ -706,17 +841,14 @@
       let resumeTimeout = null;
 
       function updateBar() {
-        const pct = Math.min(100, (elapsedSec / FOCUS_DURATION_SEC) * 100);
-        fillEl.style.width = `${pct}%`;
+        fillEl.style.width = `${Math.min(100, (elapsedSec / FOCUS_DURATION_SEC) * 100)}%`;
       }
 
       function startBreak() {
         inBreak = true;
-        overlayEl.classList.add("active"); // fades to black over 3s
-
+        overlayEl.classList.add("active");
         breakTimeout = setTimeout(() => {
-          overlayEl.classList.remove("active"); // fades back out over 3s
-
+          overlayEl.classList.remove("active");
           resumeTimeout = setTimeout(() => {
             elapsedSec = 0;
             updateBar();
@@ -740,10 +872,218 @@
         if (inBreak) return;
         elapsedSec += 1;
         updateBar();
-        if (elapsedSec >= FOCUS_DURATION_SEC) {
-          startBreak();
-        }
+        if (elapsedSec >= FOCUS_DURATION_SEC) startBreak();
       }, 1000);
+    })();
+
+    // Daily Streak (1h goal) & 24-Hour Usage History
+    (() => {
+      const STORAGE_KEY = "st_usage_history_v1";
+      const STREAK_GOAL_SEC = 3600; // 1 hour
+
+      const historyBtn = document.getElementById("historyBtn");
+      const historyPanel = document.getElementById("historyPanel");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsPanel = document.getElementById("settingsPanel");
+      const streakBadge = document.getElementById("streakBadge");
+      const statStreak = document.getElementById("statStreak");
+      const statAverage = document.getElementById("statAverage");
+      const statTotal = document.getElementById("statTotal");
+      const historyList = document.getElementById("historyList");
+
+      function getTodayKey(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadHistory() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveHistory(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      function formatDuration(sec) {
+        const totalMin = Math.floor(sec / 60);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        if (h > 0) return `${h}h ${m}m`;
+        return `${m}m`;
+      }
+
+      function calculateStreak(data) {
+        let streak = 0;
+        let offset = 0;
+        const today = getTodayKey(0);
+        const todaySec = data[today]?.seconds || 0;
+
+        // If today hasn't hit 1h yet, count consecutive days ending yesterday
+        if (todaySec < STREAK_GOAL_SEC) offset = -1;
+
+        while (true) {
+          const key = getTodayKey(offset);
+          if ((data[key]?.seconds || 0) >= STREAK_GOAL_SEC) {
+            streak += 1;
+            offset -= 1;
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function mergeMinutesToRanges(minutesArr) {
+        if (!minutesArr || minutesArr.length === 0) return [];
+        const sorted = [...new Set(minutesArr)].sort((a, b) => a - b);
+        const ranges = [];
+        let start = sorted[0];
+        let end = sorted[0];
+
+        for (let i = 1; i < sorted.length; i++) {
+          if (sorted[i] <= end + 1) {
+            end = sorted[i];
+          } else {
+            ranges.push([start, end + 1]);
+            start = sorted[i];
+            end = sorted[i];
+          }
+        }
+        ranges.push([start, end + 1]);
+        return ranges;
+      }
+
+      function updateBadgeAndStats(data) {
+        const today = getTodayKey(0);
+        const streak = calculateStreak(data);
+        const earnedToday = (data[today]?.seconds || 0) >= STREAK_GOAL_SEC;
+
+        streakBadge.textContent = `🔥 ${streak}`;
+        streakBadge.classList.toggle("earned", earnedToday);
+
+        const keys = Object.keys(data).sort().reverse();
+        const totalSec = keys.reduce((acc, k) => acc + (data[k]?.seconds || 0), 0);
+        const avgSec = keys.length ? Math.round(totalSec / keys.length) : 0;
+
+        statStreak.textContent = `${streak} day${streak === 1 ? "" : "s"}`;
+        statAverage.textContent = formatDuration(avgSec);
+        statTotal.textContent = formatDuration(totalSec);
+
+        return keys;
+      }
+
+      function renderHistory() {
+        const data = loadHistory();
+        const keys = updateBadgeAndStats(data);
+        historyList.innerHTML = "";
+
+        if (keys.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "setting-hint";
+          empty.textContent = "No usage recorded yet. Keep the tab open to start tracking.";
+          historyList.appendChild(empty);
+          return;
+        }
+
+        const today = getTodayKey(0);
+        const yesterday = getTodayKey(-1);
+
+        keys.forEach((key) => {
+          const entry = data[key];
+          const sec = entry.seconds || 0;
+          const achieved = sec >= STREAK_GOAL_SEC;
+
+          const dayEl = document.createElement("div");
+          dayEl.className = "history-day";
+
+          const header = document.createElement("div");
+          header.className = "history-day-header";
+
+          const label = document.createElement("span");
+          label.textContent = key === today ? "Today" : key === yesterday ? "Yesterday" : key;
+
+          const meta = document.createElement("div");
+          meta.className = "history-day-meta";
+          meta.innerHTML = `${achieved ? '<span class="streak-mark">✓ 1h+</span>' : ""}<span>${formatDuration(sec)}</span>`;
+
+          header.appendChild(label);
+          header.appendChild(meta);
+
+          const track = document.createElement("div");
+          track.className = "day-bar-track";
+          track.title = `${key}: ${formatDuration(sec)}`;
+
+          const ranges = mergeMinutesToRanges(entry.minutes || []);
+          ranges.forEach(([startMin, endMin]) => {
+            const seg = document.createElement("div");
+            seg.className = "day-bar-segment";
+            seg.style.left = `${(startMin / 1440) * 100}%`;
+            seg.style.width = `${Math.max(0.5, ((endMin - startMin) / 1440) * 100)}%`;
+            track.appendChild(seg);
+          });
+
+          const scale = document.createElement("div");
+          scale.className = "hour-scale";
+          scale.innerHTML = "<span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span>";
+
+          dayEl.appendChild(header);
+          dayEl.appendChild(track);
+          dayEl.appendChild(scale);
+          historyList.appendChild(dayEl);
+        });
+      }
+
+      // Toggle History Drawer (close Settings if open)
+      historyBtn.addEventListener("click", () => {
+        const willOpen = historyPanel.classList.contains("hidden");
+        settingsPanel.classList.add("hidden");
+        settingsBtn.classList.remove("active");
+        historyPanel.classList.toggle("hidden", !willOpen);
+        historyBtn.classList.toggle("active", willOpen);
+        if (willOpen) renderHistory();
+      });
+
+      // Close History if Settings is opened
+      settingsBtn.addEventListener("click", () => {
+        if (!historyPanel.classList.contains("hidden")) {
+          historyPanel.classList.add("hidden");
+          historyBtn.classList.remove("active");
+        }
+      });
+
+      // Record active usage every 10 seconds while tab is visible
+      function tickUsage() {
+        if (document.hidden) return;
+        const now = new Date();
+        const key = getTodayKey(0);
+        const minuteOfDay = now.getHours() * 60 + now.getMinutes();
+
+        const data = loadHistory();
+        if (!data[key]) data[key] = { seconds: 0, minutes: [] };
+
+        data[key].seconds += 10;
+        if (!data[key].minutes.includes(minuteOfDay)) {
+          data[key].minutes.push(minuteOfDay);
+        }
+
+        saveHistory(data);
+        if (!historyPanel.classList.contains("hidden")) {
+          renderHistory();
+        } else {
+          updateBadgeAndStats(data);
+        }
+      }
+
+      updateBadgeAndStats(loadHistory());
+      setInterval(tickUsage, 10 * 1000);
     })();
   </script>
 </body>
