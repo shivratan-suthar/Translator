@@ -275,6 +275,58 @@
       transition: width 0.25s ease;
     }
 
+    /* Ultra-subtle 10-minute focus timer line */
+    .focus-timer-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .focus-timer-track {
+      flex: 1;
+      height: 2px;
+      background: #111111;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .focus-timer-fill {
+      height: 100%;
+      width: 0%;
+      background: #1e1e1e;
+      border-radius: 99px;
+      transition: width 1s linear;
+    }
+    .focus-timer-reset {
+      background: transparent;
+      border: none;
+      color: #242424;
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+      transition: color 0.2s ease;
+    }
+    .focus-timer-row:hover .focus-timer-reset,
+    .focus-timer-reset:focus {
+      color: #525252;
+      outline: none;
+    }
+
+    /* 30s Break Overlay (slow 3s fade in/out) */
+    .break-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 3s ease-in-out;
+    }
+    .break-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     /* Home Recents View (Shown below input when loaded) */
     .recents-section {
       flex: 1;
@@ -512,6 +564,9 @@
       background: transparent;
       color: #3b7a57;
     }
+    body.night-mode .focus-timer-fill {
+      background: #181818;
+    }
     body.night-mode .original {
       color: #5c5c5c;
     }
@@ -576,56 +631,4 @@
       </div>
       <div class="add-row">
         <input type="text" id="newSplitterInput" placeholder="e.g. . or , or । or ; or \n" />
-        <button id="addSplitterBtn" class="add-btn" title="Add splitter">+</button>
-      </div>
-      <div id="splitterChips" class="chip-list"></div>
-    </div>
-  </div>
-
-  <!-- Input Text Box & 2px-below Green Cache Progress Bar -->
-  <div class="input-wrapper">
-    <textarea id="inputText" placeholder="Paste or type text here..."></textarea>
-    <div id="cacheProgressTrack" class="cache-progress-track hidden" title="0 / 0 cached">
-      <div id="cacheProgressFill" class="cache-progress-fill"></div>
-    </div>
-  </div>
-
-  <!-- Recent 5 Translations (Visible on load / when input is empty) -->
-  <div id="recentsSection" class="recents-section">
-    <div class="setting-label">
-      <span>Recent Translations (Last 5)</span>
-      <span class="setting-hint">Saved offline</span>
-    </div>
-    <div id="recentsList" class="recents-list"></div>
-  </div>
-
-  <!-- Translation Reader (Visible when text is entered or a recent item is clicked) -->
-  <div id="readerArea" class="reader hidden">
-    <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
-    <div class="divider"></div>
-    <div class="translated-row">
-      <div id="translatedSentence" class="translated placeholder-text">—</div>
-      <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
-    </div>
-  </div>
-
-  <!-- Bottom Navigation (Visible alongside Reader) -->
-  <div id="navBar" class="nav hidden">
-    <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
-
-    <div class="counter-box">
-      <input type="number" id="sentenceInput" class="sentence-input" min="0" value="0" disabled title="Enter sentence number and press Enter" />
-      <span>/ <span id="totalSentences">0</span></span>
-    </div>
-
-    <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
-  </div>
-
-  <script src="assets/js/custom.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-  </script>
-</body>
-</html>
+        <button id="addSplitterBtn" class="add
