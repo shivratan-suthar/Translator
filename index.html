@@ -49,6 +49,7 @@
     }
     .streak-badge {
       font-size: 11px;
+      font-weight: 500;
       color: #8a8a8a;
       background: #171717;
       border: 1px solid #262626;
@@ -57,10 +58,21 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      transition: all 0.2s ease;
+    }
+    .streak-badge svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
     }
     .streak-badge.earned {
       color: #4ade80;
       border-color: #166534;
+      background: rgba(34, 197, 94, 0.08);
+    }
+    .streak-badge.earned svg {
+      fill: rgba(74, 222, 128, 0.18);
     }
     .pill-btn {
       background: #181818;
@@ -86,12 +98,20 @@
       border-radius: 8px;
       width: 30px;
       height: 30px;
-      font-size: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.15s ease;
+    }
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .icon-btn:hover,
     .icon-btn.active {
@@ -145,6 +165,101 @@
       width: 100%;
     }
 
+    /* 30-Day Streak Line (Home Page) */
+    .streak-card {
+      background: #141414;
+      border: 1px solid #222222;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .streak-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .streak-card-title {
+      font-size: 10px;
+      font-weight: 500;
+      color: #8a8a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .streak-card-title svg {
+      width: 12px;
+      height: 12px;
+      stroke: #4ade80;
+      fill: none;
+      stroke-width: 1.8;
+    }
+    .streak-card-meta {
+      font-size: 10px;
+      color: #5e5e5e;
+    }
+    .streak-strip {
+      display: grid;
+      grid-template-columns: repeat(30, 1fr);
+      gap: 3px;
+      align-items: center;
+    }
+    .streak-cell {
+      height: 12px;
+      border-radius: 3px;
+      background: #1d1d1d;
+      border: 1px solid #262626;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+      cursor: default;
+    }
+    .streak-cell:hover {
+      transform: scaleY(1.25);
+      border-color: #404040;
+    }
+    .streak-cell.completed {
+      background: #22c55e;
+      border-color: #16a34a;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.18);
+    }
+    .streak-cell.today {
+      border-color: #60a5fa;
+    }
+    .streak-cell.today.completed {
+      border-color: #86efac;
+    }
+    .streak-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: #525252;
+    }
+    .streak-legend-items {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-dot i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: #1d1d1d;
+      border: 1px solid #262626;
+    }
+    .legend-dot.done i {
+      background: #22c55e;
+      border-color: #16a34a;
+    }
+
     /* History Stats & 24h Bars */
     .history-stats {
       display: grid;
@@ -155,21 +270,37 @@
       background: #0f0f0f;
       border: 1px solid #222222;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
+    }
+    .stat-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #6b6b6b;
+    }
+    .stat-top svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .stat-value {
       font-size: 14px;
       font-weight: 600;
       color: #e5e5e5;
+      letter-spacing: -0.01em;
     }
     .stat-label {
-      font-size: 10px;
+      font-size: 9px;
       color: #737373;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
     .history-list {
       display: flex;
@@ -197,15 +328,18 @@
     }
     .streak-mark {
       color: #4ade80;
-      font-weight: 600;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
     }
     .day-bar-track {
       position: relative;
       width: 100%;
-      height: 10px;
-      background: #1b1b1b;
+      height: 8px;
+      background: #1a1a1a;
       border: 1px solid #242424;
-      border-radius: 4px;
+      border-radius: 99px;
       overflow: hidden;
     }
     .day-bar-segment {
@@ -214,12 +348,13 @@
       bottom: 0;
       background: #22c55e;
       opacity: 0.85;
+      border-radius: 99px;
     }
     .hour-scale {
       display: flex;
       justify-content: space-between;
       font-size: 9px;
-      color: #525252;
+      color: #4a4a4a;
       padding: 0 1px;
     }
 
@@ -392,16 +527,23 @@
     .focus-timer-reset {
       background: transparent;
       border: none;
-      color: #242424;
-      font-size: 10px;
-      line-height: 1;
+      color: #2c2c2c;
       cursor: pointer;
       padding: 0 2px;
+      display: flex;
+      align-items: center;
       transition: color 0.2s ease;
+    }
+    .focus-timer-reset svg {
+      width: 10px;
+      height: 10px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
     }
     .focus-timer-row:hover .focus-timer-reset,
     .focus-timer-reset:focus {
-      color: #525252;
+      color: #6b6b6b;
       outline: none;
     }
 
@@ -613,7 +755,8 @@
       color: #6e6e6e;
     }
     body.night-mode .app-title,
-    body.night-mode .setting-label {
+    body.night-mode .setting-label,
+    body.night-mode .streak-card-title {
       color: #5e5e5e;
     }
     body.night-mode .lang-badge,
@@ -633,8 +776,12 @@
     body.night-mode .streak-mark {
       color: #3b7a57;
     }
+    body.night-mode .streak-cell.completed,
+    body.night-mode .legend-dot.done i,
     body.night-mode .day-bar-segment {
       background: #166534;
+      border-color: #14532d;
+      box-shadow: none;
     }
     body.night-mode .pill-btn:hover,
     body.night-mode .icon-btn:hover,
@@ -658,7 +805,9 @@
     body.night-mode .counter-box,
     body.night-mode .history-day-header,
     body.night-mode .history-day-meta,
-    body.night-mode .stat-label {
+    body.night-mode .stat-label,
+    body.night-mode .streak-card-meta,
+    body.night-mode .streak-legend {
       color: #525252;
     }
     body.night-mode .offline-pill,
@@ -692,10 +841,27 @@
     <span class="app-title">Sentence Translator</span>
     <div class="header-meta">
       <button id="showRecentsBtn" class="pill-btn hidden" title="Save progress & return to Home">HOME</button>
-      <span id="streakBadge" class="streak-badge" title="Daily streak (1h goal per day)">🔥 0</span>
+      <span id="streakBadge" class="streak-badge" title="Daily streak (1h goal per day)">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c.5 3.5 3.5 5 3.5 9a3.5 3.5 0 1 1-7 0c0-1.5.6-2.8 1.5-3.8-.2 1.2.4 2.2 1.2 2.6-.1-2.6.8-5.1.8-7.8Z"/>
+          <path d="M12 22c4 0 7-3 7-7 0-4.2-3.5-7-4.5-9.5-.5 1.5-1.2 2.5-2.5 3.5"/>
+        </svg>
+        <span id="streakCountText">0</span>
+      </span>
       <span id="langBadge" class="lang-badge">Hindi</span>
-      <button id="historyBtn" class="icon-btn" title="Usage History">◷</button>
-      <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+      <button id="historyBtn" class="icon-btn" title="Usage History">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" title="Settings">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -753,16 +919,25 @@
 
     <div class="history-stats">
       <div class="stat-card">
+        <div class="stat-top">
+          <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span class="stat-label">Streak</span>
+        </div>
         <span id="statStreak" class="stat-value">0 days</span>
-        <span class="stat-label">Streak</span>
       </div>
       <div class="stat-card">
+        <div class="stat-top">
+          <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span class="stat-label">Daily Avg</span>
+        </div>
         <span id="statAverage" class="stat-value">0m</span>
-        <span class="stat-label">Daily Avg</span>
       </div>
       <div class="stat-card">
+        <div class="stat-top">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="stat-label">Total Use</span>
+        </div>
         <span id="statTotal" class="stat-value">0m</span>
-        <span class="stat-label">Total Use</span>
       </div>
     </div>
 
@@ -781,12 +956,33 @@
       <div class="focus-timer-track" title="10-minute focus cycle">
         <div id="focusTimerFill" class="focus-timer-fill"></div>
       </div>
-      <button id="focusTimerResetBtn" class="focus-timer-reset" title="Reset 10-minute timer">↺</button>
+      <button id="focusTimerResetBtn" class="focus-timer-reset" title="Reset 10-minute timer">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
     </div>
   </div>
 
-  <!-- Recent 5 Translations (Visible on load / when input is empty) -->
+  <!-- Home View: 30-Day Streak Line + Recent 5 Translations -->
   <div id="recentsSection" class="recents-section">
+    <div class="streak-card">
+      <div class="streak-card-header">
+        <span class="streak-card-title">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          Last 30 Days
+        </span>
+        <span id="streakSummaryMeta" class="streak-card-meta">0 / 30 completed</span>
+      </div>
+      <div id="streakStrip" class="streak-strip"></div>
+      <div class="streak-legend">
+        <span>30d ago</span>
+        <div class="streak-legend-items">
+          <span class="legend-dot"><i></i> &lt;1h</span>
+          <span class="legend-dot done"><i></i> 1h+</span>
+        </div>
+        <span>Today</span>
+      </div>
+    </div>
+
     <div class="setting-label">
       <span>Recent Translations (Last 5)</span>
       <span class="setting-hint">Saved offline</span>
@@ -876,7 +1072,7 @@
       }, 1000);
     })();
 
-    // Daily Streak (1h goal) & 24-Hour Usage History
+    // Daily Streak (1h goal), 30-Day Home Strip & 24-Hour Usage History
     (() => {
       const STORAGE_KEY = "st_usage_history_v1";
       const STREAK_GOAL_SEC = 3600; // 1 hour
@@ -886,6 +1082,9 @@
       const settingsBtn = document.getElementById("settingsBtn");
       const settingsPanel = document.getElementById("settingsPanel");
       const streakBadge = document.getElementById("streakBadge");
+      const streakCountText = document.getElementById("streakCountText");
+      const streakStrip = document.getElementById("streakStrip");
+      const streakSummaryMeta = document.getElementById("streakSummaryMeta");
       const statStreak = document.getElementById("statStreak");
       const statAverage = document.getElementById("statAverage");
       const statTotal = document.getElementById("statTotal");
@@ -926,7 +1125,6 @@
         const today = getTodayKey(0);
         const todaySec = data[today]?.seconds || 0;
 
-        // If today hasn't hit 1h yet, count consecutive days ending yesterday
         if (todaySec < STREAK_GOAL_SEC) offset = -1;
 
         while (true) {
@@ -939,6 +1137,27 @@
           }
         }
         return streak;
+      }
+
+      function renderStreakStrip(data) {
+        streakStrip.innerHTML = "";
+        let completedCount = 0;
+
+        for (let i = -29; i <= 0; i++) {
+          const key = getTodayKey(i);
+          const sec = data[key]?.seconds || 0;
+          const completed = sec >= STREAK_GOAL_SEC;
+          if (completed) completedCount += 1;
+
+          const cell = document.createElement("div");
+          cell.className = "streak-cell";
+          if (completed) cell.classList.add("completed");
+          if (i === 0) cell.classList.add("today");
+          cell.title = `${i === 0 ? "Today" : key}: ${formatDuration(sec)}${completed ? " (Completed)" : ""}`;
+          streakStrip.appendChild(cell);
+        }
+
+        streakSummaryMeta.textContent = `${completedCount} / 30 completed`;
       }
 
       function mergeMinutesToRanges(minutesArr) {
@@ -966,7 +1185,7 @@
         const streak = calculateStreak(data);
         const earnedToday = (data[today]?.seconds || 0) >= STREAK_GOAL_SEC;
 
-        streakBadge.textContent = `🔥 ${streak}`;
+        streakCountText.textContent = streak;
         streakBadge.classList.toggle("earned", earnedToday);
 
         const keys = Object.keys(data).sort().reverse();
@@ -977,6 +1196,7 @@
         statAverage.textContent = formatDuration(avgSec);
         statTotal.textContent = formatDuration(totalSec);
 
+        renderStreakStrip(data);
         return keys;
       }
 
@@ -1041,7 +1261,6 @@
         });
       }
 
-      // Toggle History Drawer (close Settings if open)
       historyBtn.addEventListener("click", () => {
         const willOpen = historyPanel.classList.contains("hidden");
         settingsPanel.classList.add("hidden");
@@ -1051,7 +1270,6 @@
         if (willOpen) renderHistory();
       });
 
-      // Close History if Settings is opened
       settingsBtn.addEventListener("click", () => {
         if (!historyPanel.classList.contains("hidden")) {
           historyPanel.classList.add("hidden");
@@ -1059,7 +1277,6 @@
         }
       });
 
-      // Record active usage every 10 seconds while tab is visible
       function tickUsage() {
         if (document.hidden) return;
         const now = new Date();
