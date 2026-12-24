@@ -85,7 +85,7 @@ const storage = {
 };
 
 let sentences = [];
-let translationsCache = {}; // { "0": "translated text", ... }
+let translationsCache = {};
 let currentIndex = 0;
 let splitters = [".", ",", "।", "!", "?", "\\n"];
 let targetLang = "hi";
@@ -102,10 +102,12 @@ const inputText = document.getElementById("inputText");
 const cacheProgressTrack = document.getElementById("cacheProgressTrack");
 const cacheProgressFill = document.getElementById("cacheProgressFill");
 
+const backToRecentsBtn = document.getElementById("backToRecentsBtn");
 const recentsSection = document.getElementById("recentsSection");
 const recentsList = document.getElementById("recentsList");
-const readerArea = document.getElementById("readerArea");
-const navBar = document.getElementById("navBar");
+const readerContainer = document.getElementById("readerContainer");
+const tapLeftZone = document.getElementById("tapLeftZone");
+const tapRightZone = document.getElementById("tapRightZone");
 
 const originalEl = document.getElementById("originalSentence");
 const translatedEl = document.getElementById("translatedSentence");
@@ -164,7 +166,7 @@ function updateCacheProgress() {
   }
 }
 
-// Workspace sub-views: Input + Recents vs Input + Reader
+// Workspace sub-views: Empty Input + Recents vs Reader
 function showRecentsView() {
   if (inputText.value.trim() && sentences.length > 0) {
     saveToRecents();
@@ -178,25 +180,50 @@ function showRecentsView() {
   inputText.value = "";
   updateCacheProgress();
 
+  document.body.classList.remove("reading-mode");
   recentsSection.classList.remove("hidden");
-  readerArea.classList.add("hidden");
-  navBar.classList.add("hidden");
+  readerContainer.classList.add("hidden");
+  backToRecentsBtn.classList.add("hidden");
   renderRecents();
 }
 
 function showReaderView() {
+  document.body.classList.add("reading-mode");
   recentsSection.classList.add("hidden");
-  readerArea.classList.remove("hidden");
-  navBar.classList.remove("hidden");
+  readerContainer.classList.remove("hidden");
+  backToRecentsBtn.classList.add("hidden");
   updateCacheProgress();
 }
 
-// Optional hook for the SPA HTML router (saves active session when navigating to Home)
+backToRecentsBtn.addEventListener("click", showRecentsView);
+
+// Hooks for index.html SPA router
+window.__resetToRecents = showRecentsView;
 window.__saveActiveTranslation = () => {
   if (inputText.value.trim() && sentences.length > 0) {
     saveToRecents();
   }
 };
+
+// 40% Left / 40% Right Click-to-Navigate Zones (ignores clicks on buttons/inputs or text selection)
+function handleSideTap(direction, e) {
+  if (sentences.length === 0) return;
+  if (e.target.closest("button, input, textarea, select")) return;
+  const selected = window.getSelection().toString().trim();
+  if (selected.length > 0) return;
+  goToIndex(currentIndex + direction);
+}
+
+tapLeftZone.addEventListener("click", (e) => handleSideTap(-1, e));
+tapRightZone.addEventListener("click", (e) => handleSideTap(1, e));
+
+readerContainer.addEventListener("click", (e) => {
+  if (e.target.closest("#tapLeftZone, #tapRightZone, button, input, textarea, select")) return;
+  const rect = readerContainer.getBoundingClientRect();
+  const relX = (e.clientX - rect.left) / rect.width;
+  if (relX <= 0.4) handleSideTap(-1, e);
+  else if (relX >= 0.6) handleSideTap(1, e);
+});
 
 // Save exact sentence position whenever the side panel / tab is closed or hidden
 document.addEventListener("visibilitychange", () => {
@@ -211,7 +238,6 @@ window.addEventListener("pagehide", () => {
   }
 });
 
-// Ask for permission before refreshing / leaving the page when text is active
 window.addEventListener("beforeunload", (e) => {
   if (inputText.value.trim().length > 0) {
     if (sentences.length > 0) saveToRecents();
@@ -220,7 +246,6 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 
-// Automatically finish caching any missing sentences when internet reconnects
 window.addEventListener("online", () => {
   if (sentences.length > 0 && Object.keys(translationsCache).length < sentences.length) {
     pretranslateAllSentences();
@@ -245,13 +270,11 @@ storage.get(
   }
 );
 
-// Night Mode Toggle Handler
 nightModeToggle.addEventListener("change", () => {
   applyNightMode(nightModeToggle.checked);
   storage.set({ nightMode });
 });
 
-// Settings Handlers
 targetLangSelect.addEventListener("change", () => {
   targetLang = targetLangSelect.value;
   langBadge.textContent = LANG_NAMES[targetLang] || targetLang;
@@ -297,7 +320,7 @@ addSplitterBtn.addEventListener("click", () => {
   newSplitterInput.value = "";
 });
 
-// Split Text into Sentences (ignores commas/periods between digits like 1,000 or 1, 000 or 3.14)
+// Split Text into Sentences (ignores commas/periods between digits like 1,000 or 3.14)
 function splitText(text) {
   if (!text.trim()) return [];
   if (!splitters.length) return [text.trim()];
@@ -328,7 +351,6 @@ function splitText(text) {
   return result;
 }
 
-// Translates up to 30 clauses in ONE API call using [[i]] markers so Google never misaligns clauses
 async function fetchChunkTranslation(sentenceSlice, lang, maxRetries = 3) {
   if (sentenceSlice.length === 1) {
     const query = encodeURIComponent(sentenceSlice[0].trim());
@@ -388,13 +410,11 @@ async function fetchChunkTranslation(sentenceSlice, lang, maxRetries = 3) {
   }
 }
 
-// Fast parallel-chunk caching (updates green progress bar & Recents as chunks finish)
 async function pretranslateAllSentences() {
   const token = ++activeSessionToken;
   const langSnapshot = targetLang;
   const sentencesSnapshot = [...sentences];
 
-  // 1. Translate the currently visible sentence immediately
   if (!translationsCache[currentIndex]) {
     try {
       const [first] = await fetchChunkTranslation([sentencesSnapshot[currentIndex]], langSnapshot);
@@ -412,7 +432,6 @@ async function pretranslateAllSentences() {
     }
   }
 
-  // 2. Group remaining uncached clauses into chunks (up to 2,500 chars / 30 segments)
   const remainingIndices = sentencesSnapshot
     .map((_, i) => i)
     .filter((i) => !translationsCache[i]);
@@ -438,7 +457,6 @@ async function pretranslateAllSentences() {
     chunks.push({ indices: chunkIndices, texts: chunkTexts });
   }
 
-  // 3. Process 2 chunks concurrently
   const CONCURRENCY = 2;
   for (let c = 0; c < chunks.length; c += CONCURRENCY) {
     if (token !== activeSessionToken || !navigator.onLine) return;
@@ -508,7 +526,6 @@ async function pretranslateAllSentences() {
   }
 }
 
-// Process New Pasted/Typed Text
 function processNewText(text) {
   activeSessionToken++;
   const parsed = splitText(text);
@@ -529,7 +546,6 @@ function processNewText(text) {
   pretranslateAllSentences();
 }
 
-// Instant trigger on paste; slight debounce while typing manually
 inputText.addEventListener("paste", () => {
   clearTimeout(inputDebounceTimer);
   setTimeout(() => processNewText(inputText.value), 0);
@@ -549,7 +565,6 @@ inputText.addEventListener("input", (e) => {
   }, 350);
 });
 
-// Direct Sentence Navigation (Immediately saves current line index)
 function goToIndex(newIndex) {
   if (sentences.length === 0) return;
   const clamped = Math.max(0, Math.min(sentences.length - 1, newIndex));
@@ -580,7 +595,6 @@ sentenceInput.addEventListener("blur", () => {
   }
 });
 
-// Prev, Next, and Refresh Buttons
 prevBtn.addEventListener("click", () => goToIndex(currentIndex - 1));
 nextBtn.addEventListener("click", () => goToIndex(currentIndex + 1));
 
@@ -608,7 +622,6 @@ refreshBtn.addEventListener("click", async () => {
   }
 });
 
-// Keyboard Left/Right Arrow Navigation
 document.addEventListener("keydown", (e) => {
   const tag = document.activeElement.tagName;
   if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
@@ -616,7 +629,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") goToIndex(currentIndex + 1);
 });
 
-// Render Current Sentence from Cache (Instant)
 function renderCurrentSentence() {
   const total = sentences.length;
   originalEl.textContent = sentences[currentIndex];
@@ -640,7 +652,6 @@ function renderCurrentSentence() {
   }
 }
 
-// Save Last 5 Translations & Exact Line State Offline
 function saveToRecents() {
   const fullText = inputText.value.trim();
   if (!fullText || sentences.length === 0) return;
@@ -709,13 +720,11 @@ function loadRecentSession(item) {
   renderCurrentSentence();
   saveToRecents();
 
-  // Finish caching any uncached sentences if online
   if (Object.keys(translationsCache).length < sentences.length) {
     pretranslateAllSentences();
   }
 }
 
-// Double-click word search
 originalEl.addEventListener("dblclick", () => {
   const selected = window.getSelection().toString().trim();
   if (!selected) return;
