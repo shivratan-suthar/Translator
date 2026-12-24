@@ -78,6 +78,14 @@
       border-color: #404040;
     }
 
+    /* Reading mode: show only the Home button in header */
+    body.reading-mode #backToRecentsBtn,
+    body.reading-mode #langBadge,
+    body.reading-mode #historyBtn,
+    body.reading-mode #settingsBtn {
+      display: none !important;
+    }
+
     /* View Container (Only ONE view visible at a time) */
     .view {
       flex: 1;
@@ -326,7 +334,7 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
-      margin-top: 10px; /* top gap below input box */
+      margin-top: 10px;
     }
     .reader {
       flex: 1;
@@ -894,6 +902,9 @@
     function showView(name) {
       if (name !== "workspace" && window.__saveActiveTranslation) {
         window.__saveActiveTranslation();
+      }
+      if (name !== "workspace") {
+        document.body.classList.remove("reading-mode");
       }
       Object.entries(views).forEach(([k, el]) => {
         el.classList.toggle("hidden", k !== name);
