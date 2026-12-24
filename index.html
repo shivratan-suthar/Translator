@@ -179,7 +179,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 2. WORKSPACE VIEW (Input + Timer + Recent Articles / Reader) */
+    /* 2. WORKSPACE VIEW (Input + Timer + Recents / Reader) */
     .input-wrapper {
       display: flex;
       flex-direction: column;
@@ -306,8 +306,28 @@
       color: #4ade80;
       font-weight: 500;
     }
+    .empty-recents {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4a4a4a;
+      font-size: 13px;
+      border: 1px dashed #222222;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
 
-    /* Reader Area */
+    /* Reader + Nav Wrapper with 40% Left / 40% Right Click Zones */
+    .reader-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      margin-top: 10px; /* top gap below input box */
+    }
     .reader {
       flex: 1;
       display: flex;
@@ -316,7 +336,19 @@
       gap: 16px;
       padding: 8px 4px;
       overflow-y: auto;
+      position: relative;
+      z-index: 2;
     }
+    .tap-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 40%;
+      z-index: 1;
+      cursor: pointer;
+    }
+    .tap-zone.left { left: 0; }
+    .tap-zone.right { right: 0; }
     .original {
       font-size: 15px;
       line-height: 1.6;
@@ -355,6 +387,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+      z-index: 3;
     }
     .refresh-btn:hover:not(:disabled) {
       color: #ffffff;
@@ -373,6 +407,8 @@
       justify-content: space-between;
       padding-top: 8px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
     }
     .nav-btn {
       background: #181818;
@@ -386,6 +422,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+      z-index: 3;
     }
     .nav-btn:disabled { opacity: 0.25; cursor: default; }
     .counter-box {
@@ -394,6 +432,8 @@
       gap: 6px;
       font-size: 12px;
       color: #737373;
+      position: relative;
+      z-index: 3;
     }
     .sentence-input {
       width: 48px;
@@ -647,6 +687,9 @@
   <div class="top-bar">
     <span class="app-title">Sentence Translator</span>
     <div class="header-meta">
+      <button id="backToRecentsBtn" class="icon-btn hidden" title="Back to recent list">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
       <button id="homeNavBtn" class="icon-btn active" title="Home">
         <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
       </button>
@@ -706,23 +749,28 @@
       <div id="recentsList" class="recents-list"></div>
     </div>
 
-    <!-- Translation Reader -->
-    <div id="readerArea" class="reader hidden">
-      <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
-      <div class="divider"></div>
-      <div class="translated-row">
-        <div id="translatedSentence" class="translated placeholder-text">—</div>
-        <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
-      </div>
-    </div>
+    <!-- Reader + Nav wrapped with 40% Left / 40% Right Click Zones -->
+    <div id="readerContainer" class="reader-container hidden">
+      <div id="tapLeftZone" class="tap-zone left" title="Previous sentence"></div>
+      <div id="tapRightZone" class="tap-zone right" title="Next sentence"></div>
 
-    <div id="navBar" class="nav hidden">
-      <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
-      <div class="counter-box">
-        <input type="number" id="sentenceInput" class="sentence-input" min="0" value="0" disabled />
-        <span>/ <span id="totalSentences">0</span></span>
+      <div id="readerArea" class="reader">
+        <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
+        <div class="divider"></div>
+        <div class="translated-row">
+          <div id="translatedSentence" class="translated placeholder-text">—</div>
+          <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
+        </div>
       </div>
-      <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
+
+      <div id="navBar" class="nav">
+        <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
+        <div class="counter-box">
+          <input type="number" id="sentenceInput" class="sentence-input" min="0" value="0" disabled />
+          <span>/ <span id="totalSentences">0</span></span>
+        </div>
+        <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
+      </div>
     </div>
   </div>
 
@@ -844,6 +892,9 @@
     };
 
     function showView(name) {
+      if (name !== "workspace" && window.__saveActiveTranslation) {
+        window.__saveActiveTranslation();
+      }
       Object.entries(views).forEach(([k, el]) => {
         el.classList.toggle("hidden", k !== name);
       });
@@ -859,13 +910,14 @@
     navButtons.history.addEventListener("click", () => showView("history"));
     navButtons.settings.addEventListener("click", () => showView("settings"));
 
-    // Home Streak Button: shows "1 hour target" & opens Workspace
+    // Home Streak Button: shows "1 hour target", opens empty input + recent list
     const targetToast = document.getElementById("targetToast");
     let toastTimer = null;
     document.getElementById("homeStreakBtn").addEventListener("click", () => {
       targetToast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => targetToast.classList.remove("show"), 2000);
+      if (window.__resetToRecents) window.__resetToRecents();
       showView("workspace");
     });
 
@@ -964,7 +1016,7 @@
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const diffDays = Math.floor((today - firstDate) / 86400000);
-        return Math.max(1, Math.min(30, diffDays + 1)); // starts at 1, caps at 30 recent
+        return Math.max(1, Math.min(30, diffDays + 1));
       }
 
       function loadHistory() {
