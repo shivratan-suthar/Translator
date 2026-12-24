@@ -96,7 +96,7 @@
       overflow-y: auto;
     }
 
-    /* 1. HOME VIEW — Minimal Entry with Recent Streak */
+    /* 1. HOME VIEW — Minimal Entry with Recent Streak Row (max 14) */
     .home-view {
       align-items: center;
       justify-content: center;
@@ -105,14 +105,15 @@
     .home-streak-trigger {
       background: #161616;
       border: 1px solid #2c2c2c;
-      border-radius: 99px;
-      padding: 16px 28px;
+      border-radius: 20px;
+      padding: 18px 24px;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       cursor: pointer;
       color: #ededed;
+      max-width: 92%;
       transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
       animation: streakPulse 2.4s ease-in-out infinite;
     }
@@ -135,7 +136,7 @@
     .home-streak-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .home-streak-icon {
       width: 22px;
@@ -149,16 +150,16 @@
       font-weight: 600;
       letter-spacing: -0.02em;
     }
-    .home-streak-cell {
+    .home-streak-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 5px;
+    }
+    .home-streak-strip .streak-cell {
       width: 12px;
       height: 12px;
-      border-radius: 3px;
-      background: #242424;
-      border: 1px solid #3f3f46;
-    }
-    .home-streak-cell.completed {
-      background: #22c55e;
-      border-color: #4ade80;
     }
     .home-streak-hint {
       font-size: 11px;
@@ -717,7 +718,7 @@
   <!-- Toast shown briefly when streak pill is clicked -->
   <div id="targetToast" class="target-toast">1 hour target</div>
 
-  <!-- VIEW 1: HOME (Only recent streak visible, pulsed to invite click) -->
+  <!-- VIEW 1: HOME (Only recent streak row up to last 14 days, pulsed to invite click) -->
   <div id="homeView" class="view home-view">
     <button id="homeStreakBtn" class="home-streak-trigger" title="Start translating">
       <div class="home-streak-row">
@@ -725,8 +726,8 @@
           <path d="M12 2c.5 3.5 3.5 5 3.5 9a3.5 3.5 0 1 1-7 0c0-1.5.6-2.8 1.5-3.8-.2 1.2.4 2.2 1.2 2.6-.1-2.6.8-5.1.8-7.8Z"/>
         </svg>
         <span id="homeStreakCount" class="home-streak-count">Day 1</span>
-        <span id="homeStreakCell" class="home-streak-cell"></span>
       </div>
+      <div id="homeStreakStrip" class="home-streak-strip"></div>
       <span class="home-streak-hint">Tap to start</span>
     </button>
   </div>
@@ -992,14 +993,14 @@
       }, 1000);
     })();
 
-    // Daily Streak (Starts at 1 day on first use, grows by 1/day up to max 30 recent)
+    // Daily Streak (Starts at 1 day on first use, Home shows max 14 recent, History shows max 30 recent)
     (() => {
       const STORAGE_KEY = "st_usage_history_v1";
       const FIRST_USE_KEY = "st_first_use_date_v1";
       const STREAK_GOAL_SEC = 3600; // 1 hour
 
       const homeStreakCount = document.getElementById("homeStreakCount");
-      const homeStreakCell = document.getElementById("homeStreakCell");
+      const homeStreakStrip = document.getElementById("homeStreakStrip");
       const statStreak = document.getElementById("statStreak");
       const statAverage = document.getElementById("statAverage");
       const statTotal = document.getElementById("statTotal");
@@ -1030,14 +1031,14 @@
         return first;
       }
 
-      function getDaysSinceFirstUse() {
+      function getDaysSinceFirstUse(maxCap = 30) {
         const firstStr = ensureFirstUseDate();
         const [y, m, d] = firstStr.split("-").map(Number);
         const firstDate = new Date(y, m - 1, d);
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const diffDays = Math.floor((today - firstDate) / 86400000);
-        return Math.max(1, Math.min(30, diffDays + 1));
+        return Math.max(1, Math.min(maxCap, diffDays + 1));
       }
 
       function loadHistory() {
@@ -1078,17 +1079,25 @@
       }
 
       function updateHomeStreak(data) {
-        const today = getTodayKey(0);
-        const todaySec = data[today]?.seconds || 0;
-        const completed = todaySec >= STREAK_GOAL_SEC;
-        const dayCount = getDaysSinceFirstUse();
+        const homeDays = getDaysSinceFirstUse(14);
+        const totalDays = getDaysSinceFirstUse(30);
+        homeStreakCount.textContent = `Day ${totalDays}`;
 
-        homeStreakCount.textContent = `Day ${dayCount}`;
-        homeStreakCell.classList.toggle("completed", completed);
+        homeStreakStrip.innerHTML = "";
+        for (let i = -(homeDays - 1); i <= 0; i++) {
+          const key = getTodayKey(i);
+          const sec = data[key]?.seconds || 0;
+          const cell = document.createElement("div");
+          cell.className = "streak-cell";
+          if (sec >= STREAK_GOAL_SEC) cell.classList.add("completed");
+          if (i === 0) cell.classList.add("today");
+          cell.title = `${i === 0 ? "Today" : key}: ${formatDuration(sec)}`;
+          homeStreakStrip.appendChild(cell);
+        }
       }
 
       function renderStreakStrip(data) {
-        const count = getDaysSinceFirstUse();
+        const count = getDaysSinceFirstUse(30);
         streakStrip.innerHTML = "";
         let completedCount = 0;
 
