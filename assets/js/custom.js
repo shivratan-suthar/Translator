@@ -106,7 +106,6 @@ const recentsSection = document.getElementById("recentsSection");
 const recentsList = document.getElementById("recentsList");
 const readerArea = document.getElementById("readerArea");
 const navBar = document.getElementById("navBar");
-const showRecentsBtn = document.getElementById("showRecentsBtn");
 
 const originalEl = document.getElementById("originalSentence");
 const translatedEl = document.getElementById("translatedSentence");
@@ -117,8 +116,6 @@ const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 const refreshBtn = document.getElementById("refreshBtn");
 
-const settingsBtn = document.getElementById("settingsBtn");
-const settingsPanel = document.getElementById("settingsPanel");
 const nightModeToggle = document.getElementById("nightModeToggle");
 const targetLangSelect = document.getElementById("targetLang");
 const langBadge = document.getElementById("langBadge");
@@ -167,7 +164,7 @@ function updateCacheProgress() {
   }
 }
 
-// View Switchers: Home (Input + Recents) vs Reader (Input + Sentences)
+// Workspace sub-views: Input + Recents vs Input + Reader
 function showRecentsView() {
   if (inputText.value.trim() && sentences.length > 0) {
     saveToRecents();
@@ -184,7 +181,6 @@ function showRecentsView() {
   recentsSection.classList.remove("hidden");
   readerArea.classList.add("hidden");
   navBar.classList.add("hidden");
-  showRecentsBtn.classList.add("hidden");
   renderRecents();
 }
 
@@ -192,11 +188,15 @@ function showReaderView() {
   recentsSection.classList.add("hidden");
   readerArea.classList.remove("hidden");
   navBar.classList.remove("hidden");
-  showRecentsBtn.classList.remove("hidden");
   updateCacheProgress();
 }
 
-showRecentsBtn.addEventListener("click", showRecentsView);
+// Optional hook for the SPA HTML router (saves active session when navigating to Home)
+window.__saveActiveTranslation = () => {
+  if (inputText.value.trim() && sentences.length > 0) {
+    saveToRecents();
+  }
+};
 
 // Save exact sentence position whenever the side panel / tab is closed or hidden
 document.addEventListener("visibilitychange", () => {
@@ -241,15 +241,9 @@ storage.get(
     langBadge.textContent = LANG_NAMES[targetLang] || targetLang;
     searchSuffixInput.value = searchSuffix;
     renderSplitterChips();
-    showRecentsView();
+    renderRecents();
   }
 );
-
-// Settings Drawer Toggle
-settingsBtn.addEventListener("click", () => {
-  settingsPanel.classList.toggle("hidden");
-  settingsBtn.classList.toggle("active");
-});
 
 // Night Mode Toggle Handler
 nightModeToggle.addEventListener("change", () => {
