@@ -19,7 +19,7 @@
       flex-direction: column;
       padding: 16px;
       gap: 14px;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: color 0.2s ease;
     }
 
     /* Top Header */
@@ -94,7 +94,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 410px;
+      max-height: 320px;
       overflow-y: auto;
     }
     .setting-group {
@@ -182,7 +182,7 @@
       padding: 7px 10px;
       font-size: 13px;
       outline: none;
-      transition: border-color 0.15s, color 0.2s, background-color 0.2s;
+      transition: border-color 0.15s, color 0.2s;
     }
     select { cursor: pointer; }
     select:hover, select:focus, .setting-input:hover, .setting-input:focus {
@@ -191,25 +191,6 @@
     .setting-input:focus { border-color: #3b82f6; }
     .setting-input::placeholder { color: #4a4a4a; }
 
-    .inline-number-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .mini-number-input {
-      width: 58px;
-      background: #0f0f0f;
-      color: #e5e5e5;
-      border: 1px solid #2a2a2a;
-      border-radius: 6px;
-      padding: 4px 6px;
-      font-size: 12px;
-      text-align: center;
-      outline: none;
-    }
-    .mini-number-input:focus { border-color: #3b82f6; }
-
-    /* Classic Line Splitter Chips */
     .add-row { display: flex; gap: 6px; }
     .add-row input {
       flex: 1;
@@ -272,7 +253,7 @@
       line-height: 1.5;
       resize: none;
       outline: none;
-      transition: border-color 0.15s, color 0.2s, background-color 0.2s;
+      transition: border-color 0.15s, color 0.2s;
     }
     textarea:focus { border-color: #3b82f6; }
     textarea::placeholder { color: #525252; }
@@ -294,7 +275,7 @@
       transition: width 0.25s ease;
     }
 
-    /* Home Recents View */
+    /* Home Recents View (Shown below input when loaded) */
     .recents-section {
       flex: 1;
       display: flex;
@@ -365,108 +346,11 @@
     }
     .original {
       font-size: 15px;
-      line-height: 1.72;
-      color: #a3a3a3; /* Normal words stay untouched in this exact color */
+      line-height: 1.6;
+      color: #a3a3a3;
       cursor: text;
       transition: color 0.2s ease;
     }
-
-    /* Double-space Constituent Phrase Gap */
-    .phrase-gap {
-      display: inline-block;
-      width: 0.72em;
-      user-select: text;
-    }
-
-    /* Multi-Level Importance Colors (Normal words stay #a3a3a3) */
-    .imp-word {
-      border-radius: 4px;
-      padding: 0 2px;
-      cursor: pointer;
-      transition: background 0.15s ease, filter 0.15s ease;
-    }
-    .imp-word:hover,
-    .imp-word.active-inspect {
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    /* Level 1 (Critical Logic): Contrast Pivots & Negations */
-    .imp-pivot {
-      color: #fbbf24;
-      font-weight: 600;
-      border-bottom: 1px dotted rgba(251, 191, 36, 0.45);
-    }
-    /* Level 2 (Core Action): Main Finite Verbs */
-    .imp-verb {
-      color: #60a5fa;
-      font-weight: 550;
-      border-bottom: 1px dotted rgba(96, 165, 250, 0.4);
-    }
-    /* Level 3 (Key Concept): Quoted / Emphasized Terms */
-    .imp-quote {
-      color: #c084fc;
-      font-weight: 550;
-      border-bottom: 1px dotted rgba(192, 132, 252, 0.4);
-    }
-    /* Level 4 (Primary Entity): Proper Nouns & Actors */
-    .imp-entity {
-      color: #34d399;
-      font-weight: 500;
-      border-bottom: 1px dotted rgba(52, 211, 153, 0.35);
-    }
-
-    /* Floating Word Property Inspector Popover */
-    .word-popover {
-      position: fixed;
-      z-index: 9998;
-      max-width: 265px;
-      background: #171717;
-      border: 1px solid #303030;
-      border-radius: 9px;
-      padding: 10px 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      transition: opacity 0.12s ease;
-    }
-    .wp-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .wp-token {
-      font-size: 13px;
-      font-weight: 600;
-      color: #f5f5f5;
-    }
-    .wp-badge {
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #242424;
-    }
-    .wp-badge.level-1 { color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
-    .wp-badge.level-2 { color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.35); }
-    .wp-badge.level-3 { color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.35); }
-    .wp-badge.level-4 { color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
-
-    .wp-category {
-      font-size: 11px;
-      font-weight: 500;
-      color: #d4d4d4;
-    }
-    .wp-role {
-      font-size: 11px;
-      line-height: 1.45;
-      color: #9ca3af;
-    }
-
     .divider {
       height: 1px;
       background: #1f1f1f;
@@ -487,12 +371,6 @@
       cursor: text;
       transition: color 0.2s ease;
     }
-    .reader-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex-shrink: 0;
-    }
     .refresh-btn {
       background: transparent;
       border: 1px solid #262626;
@@ -502,6 +380,7 @@
       height: 28px;
       font-size: 13px;
       cursor: pointer;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -570,7 +449,7 @@
       text-align: center;
       outline: none;
       -moz-appearance: textfield;
-      transition: color 0.2s, background-color 0.2s;
+      transition: color 0.2s;
     }
     .sentence-input::-webkit-outer-spin-button,
     .sentence-input::-webkit-inner-spin-button {
@@ -584,94 +463,39 @@
       opacity: 0.4;
     }
 
-    /* Eye Care Full-Screen Dark Rest Overlay */
-    .eyecare-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      background: #000000;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 5s linear;
-    }
-    .eyecare-overlay.active {
-      pointer-events: auto;
-    }
-    .eyecare-message-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-    .eyecare-message-box.visible {
-      opacity: 1;
-    }
-    .eyecare-title {
-      font-size: 20px;
-      font-weight: 500;
-      color: #d4d4d4;
-      letter-spacing: 0.03em;
-    }
-    .eyecare-timer {
-      font-size: 32px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: #737373;
-    }
-
-    /* Night Mode: True Black (#000000) Background & Dimmed Low-Glare Palette */
+    /* Night Mode: Dimmed whitish-black text palette (low glare on dark background) */
     body.night-mode {
-      background: #000000;
       color: #6e6e6e;
     }
     body.night-mode .app-title,
     body.night-mode .setting-label {
       color: #5e5e5e;
     }
-    body.night-mode .drawer-panel,
-    body.night-mode textarea,
-    body.night-mode .recent-item,
-    body.night-mode .sentence-input,
-    body.night-mode select,
-    body.night-mode .setting-input,
-    body.night-mode .mini-number-input,
-    body.night-mode .add-row input,
     body.night-mode .lang-badge,
     body.night-mode .pill-btn,
     body.night-mode .icon-btn,
     body.night-mode .nav-btn,
+    body.night-mode .sentence-input,
+    body.night-mode select,
+    body.night-mode .setting-input,
+    body.night-mode .add-row input,
     body.night-mode .add-btn,
     body.night-mode .chip {
-      background: #000000;
-      border-color: #1a1a1a;
       color: #6b6b6b;
-    }
-    body.night-mode .divider,
-    body.night-mode .setting-divider {
-      background: #141414;
-    }
-    body.night-mode .cache-progress-track {
-      background: #121212;
     }
     body.night-mode .pill-btn:hover,
     body.night-mode .icon-btn:hover,
     body.night-mode .icon-btn.active,
     body.night-mode .nav-btn:hover:not(:disabled),
-    body.night-mode .refresh-btn:hover:not(:disabled),
-    body.night-mode .recent-item:hover {
-      background: #0a0a0a;
+    body.night-mode .refresh-btn:hover:not(:disabled) {
       color: #8a8a8a;
+    }
+    body.night-mode textarea {
+      color: #6b6b6b;
     }
     body.night-mode textarea::placeholder,
     body.night-mode .setting-input::placeholder {
-      color: #333333;
+      color: #3a3a3a;
     }
     body.night-mode .recent-preview {
       color: #6e6e6e;
@@ -680,6 +504,7 @@
     body.night-mode .counter-box {
       color: #525252;
     }
+    body.night-mode .offline-pill,
     body.night-mode .cache-progress-fill {
       background: #166534;
     }
@@ -690,27 +515,11 @@
     body.night-mode .original {
       color: #5c5c5c;
     }
-    body.night-mode .imp-pivot {
-      color: #a17c27;
-      border-bottom-color: rgba(161, 124, 39, 0.35);
-    }
-    body.night-mode .imp-verb {
-      color: #4674ab;
-      border-bottom-color: rgba(70, 116, 171, 0.35);
-    }
-    body.night-mode .imp-quote {
-      color: #825aa8;
-      border-bottom-color: rgba(130, 90, 168, 0.35);
-    }
-    body.night-mode .imp-entity {
-      color: #2c8a68;
-      border-bottom-color: rgba(44, 138, 104, 0.3);
-    }
     body.night-mode .translated {
       color: #7d7d7d;
     }
     body.night-mode .placeholder-text {
-      color: #333333;
+      color: #383838;
     }
 
     .hidden {
@@ -733,99 +542,12 @@
     <div class="setting-row">
       <div class="setting-group" style="gap: 2px;">
         <span class="setting-label">Night Mode</span>
-        <span class="setting-hint">True #000000 black background & dim text</span>
+        <span class="setting-hint">Dim text for low-glare reading</span>
       </div>
       <label class="switch" title="Toggle Night Mode">
         <input type="checkbox" id="nightModeToggle" />
         <span class="slider"></span>
       </label>
-    </div>
-
-    <div class="setting-divider"></div>
-
-    <!-- Eye Care Reminder (Default 15 min active reading -> 45 sec rest) -->
-    <div class="setting-group">
-      <div class="setting-row">
-        <div class="setting-group" style="gap: 2px;">
-          <span class="setting-label">Eye Care Reminder</span>
-          <span class="setting-hint">45s pause after active reading (resets if idle 2m)</span>
-        </div>
-        <label class="switch" title="Toggle Eye Care Reminder">
-          <input type="checkbox" id="eyeCareToggle" checked />
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div id="eyeCareConfigRow" class="setting-row" style="margin-top: 2px;">
-        <span class="setting-hint">Active reading interval (minutes)</span>
-        <div class="inline-number-box">
-          <input type="number" id="eyeCareMinutesInput" class="mini-number-input" min="1" max="120" value="15" />
-          <span class="setting-hint">min</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="setting-divider"></div>
-
-    <!-- Independent Toggles: Work even when Advanced Chunking is OFF -->
-    <div class="setting-row">
-      <div class="setting-group" style="gap: 2px;">
-        <span class="setting-label">Constituent Phrase Chunking</span>
-        <span class="setting-hint">Double-space Subject, Verb, Object & Modifier blocks</span>
-      </div>
-      <label class="switch" title="Toggle Constituent Phrase Spacing">
-        <input type="checkbox" id="phraseChunkingToggle" checked />
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <div class="setting-row">
-      <div class="setting-group" style="gap: 2px;">
-        <span class="setting-label">Semantic Word Colors</span>
-        <span class="setting-hint">Color-code pivots, verbs, quotes & entities</span>
-      </div>
-      <label class="switch" title="Toggle Semantic Word Colors">
-        <input type="checkbox" id="semanticHighlightToggle" checked />
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <div class="setting-divider"></div>
-
-    <div class="setting-row">
-      <div class="setting-group" style="gap: 2px;">
-        <span class="setting-label">Advanced Chunking</span>
-        <span class="setting-hint">POS thought-chunks vs. classic splitters</span>
-      </div>
-      <label class="switch" title="Toggle Advanced Thought-Chunking">
-        <input type="checkbox" id="advancedChunkingToggle" />
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <!-- Shown ONLY when Advanced Chunking is ON -->
-    <div id="advancedChunkingGroup" class="setting-group hidden">
-      <label class="setting-label" for="chunkModeSelect">
-        <span>Thought-Chunking Mode</span>
-        <span class="setting-hint">POS clause parser</span>
-      </label>
-      <select id="chunkModeSelect">
-        <option value="strict">Strict (Zero-Risk Major Clauses)</option>
-        <option value="balanced" selected>Balanced (Thought-Chunks)</option>
-        <option value="dense">Dense / Academic (Deep Clause Split)</option>
-      </select>
-    </div>
-
-    <!-- Shown when Advanced Chunking is OFF (Classic Line Splitters) -->
-    <div id="classicSplittersGroup" class="setting-group">
-      <div class="setting-label">
-        <span>Line Splitters</span>
-        <span class="setting-hint">use \n for new line</span>
-      </div>
-      <div class="add-row">
-        <input type="text" id="newSplitterInput" placeholder="e.g. . or , or । or ; or \n" />
-        <button id="addSplitterBtn" class="add-btn" title="Add splitter">+</button>
-      </div>
-      <div id="splitterChips" class="chip-list"></div>
     </div>
 
     <div class="setting-divider"></div>
@@ -844,6 +566,20 @@
       </div>
       <input type="text" id="searchSuffixInput" class="setting-input" placeholder="e.g. meaning in hindi" />
     </div>
+
+    <div class="setting-divider"></div>
+
+    <div class="setting-group">
+      <div class="setting-label">
+        <span>Line Splitters</span>
+        <span class="setting-hint">use \n for new line</span>
+      </div>
+      <div class="add-row">
+        <input type="text" id="newSplitterInput" placeholder="e.g. . or , or । or ; or \n" />
+        <button id="addSplitterBtn" class="add-btn" title="Add splitter">+</button>
+      </div>
+      <div id="splitterChips" class="chip-list"></div>
+    </div>
   </div>
 
   <!-- Input Text Box & 2px-below Green Cache Progress Bar -->
@@ -854,7 +590,7 @@
     </div>
   </div>
 
-  <!-- Recent 5 Translations -->
+  <!-- Recent 5 Translations (Visible on load / when input is empty) -->
   <div id="recentsSection" class="recents-section">
     <div class="setting-label">
       <span>Recent Translations (Last 5)</span>
@@ -863,20 +599,17 @@
     <div id="recentsList" class="recents-list"></div>
   </div>
 
-  <!-- Translation Reader -->
+  <!-- Translation Reader (Visible when text is entered or a recent item is clicked) -->
   <div id="readerArea" class="reader hidden">
     <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
     <div class="divider"></div>
     <div class="translated-row">
       <div id="translatedSentence" class="translated placeholder-text">—</div>
-      <div class="reader-actions">
-        <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation (R)">↻</button>
-        <button id="mergeBtn" class="refresh-btn" disabled title="Merge with next chunk (M)">⊕</button>
-      </div>
+      <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
+  <!-- Bottom Navigation (Visible alongside Reader) -->
   <div id="navBar" class="nav hidden">
     <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
 
@@ -888,31 +621,10 @@
     <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
   </div>
 
-  <!-- Interactive Word Property & Role Tooltip -->
-  <div id="wordPopover" class="word-popover hidden" role="tooltip">
-    <div class="wp-header">
-      <span id="wpToken" class="wp-token"></span>
-      <span id="wpBadge" class="wp-badge"></span>
-    </div>
-    <div id="wpCategory" class="wp-category"></div>
-    <div id="wpRole" class="wp-role"></div>
-  </div>
-
-  <!-- Full-Screen Eye Care Rest Overlay -->
-  <div id="eyeCareOverlay" class="eyecare-overlay" aria-live="polite">
-    <div id="eyeCareMessageBox" class="eyecare-message-box">
-      <div class="eyecare-title">Take a pause</div>
-      <div id="eyeCareTimer" class="eyecare-timer">45s</div>
-    </div>
-  </div>
-
-  <!-- Load local Compromise.js synchronously before custom.js (works offline in both Extension & GitHub Pages PWA) -->
-  <script src="assets/js/compromise.min.js"></script>
   <script src="assets/js/custom.js"></script>
   <script>
-    const isExt = typeof chrome !== 'undefined' && Boolean(chrome.runtime && chrome.runtime.id);
-    if (!isExt && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   </script>
 </body>
