@@ -631,4 +631,120 @@
       </div>
       <div class="add-row">
         <input type="text" id="newSplitterInput" placeholder="e.g. . or , or । or ; or \n" />
-        <button id="addSplitterBtn" class="add
+        <button id="addSplitterBtn" class="add-btn" title="Add splitter">+</button>
+      </div>
+      <div id="splitterChips" class="chip-list"></div>
+    </div>
+  </div>
+
+  <!-- Input Text Box, Cache Progress Bar & Subtle 10m Timer Line -->
+  <div class="input-wrapper">
+    <textarea id="inputText" placeholder="Paste or type text here..."></textarea>
+    <div id="cacheProgressTrack" class="cache-progress-track hidden" title="0 / 0 cached">
+      <div id="cacheProgressFill" class="cache-progress-fill"></div>
+    </div>
+    <div class="focus-timer-row">
+      <div class="focus-timer-track" title="10-minute focus cycle">
+        <div id="focusTimerFill" class="focus-timer-fill"></div>
+      </div>
+      <button id="focusTimerResetBtn" class="focus-timer-reset" title="Reset 10-minute timer">↺</button>
+    </div>
+  </div>
+
+  <!-- Recent 5 Translations (Visible on load / when input is empty) -->
+  <div id="recentsSection" class="recents-section">
+    <div class="setting-label">
+      <span>Recent Translations (Last 5)</span>
+      <span class="setting-hint">Saved offline</span>
+    </div>
+    <div id="recentsList" class="recents-list"></div>
+  </div>
+
+  <!-- Translation Reader (Visible when text is entered or a recent item is clicked) -->
+  <div id="readerArea" class="reader hidden">
+    <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
+    <div class="divider"></div>
+    <div class="translated-row">
+      <div id="translatedSentence" class="translated placeholder-text">—</div>
+      <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation (Visible alongside Reader) -->
+  <div id="navBar" class="nav hidden">
+    <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
+
+    <div class="counter-box">
+      <input type="number" id="sentenceInput" class="sentence-input" min="0" value="0" disabled title="Enter sentence number and press Enter" />
+      <span>/ <span id="totalSentences">0</span></span>
+    </div>
+
+    <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
+  </div>
+
+  <!-- 30-second Break Blackout Overlay -->
+  <div id="breakOverlay" class="break-overlay" aria-hidden="true"></div>
+
+  <script src="assets/js/custom.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    (() => {
+      const FOCUS_DURATION_SEC = 10 * 60; // 10 minutes
+      const BREAK_HOLD_MS = 30 * 1000;    // 30 seconds full black
+      const FADE_MS = 3 * 1000;           // 3 seconds fade in / out
+
+      const fillEl = document.getElementById("focusTimerFill");
+      const resetBtn = document.getElementById("focusTimerResetBtn");
+      const overlayEl = document.getElementById("breakOverlay");
+
+      let elapsedSec = 0;
+      let inBreak = false;
+      let breakTimeout = null;
+      let resumeTimeout = null;
+
+      function updateBar() {
+        const pct = Math.min(100, (elapsedSec / FOCUS_DURATION_SEC) * 100);
+        fillEl.style.width = `${pct}%`;
+      }
+
+      function startBreak() {
+        inBreak = true;
+        overlayEl.classList.add("active"); // fades to black over 3s
+
+        breakTimeout = setTimeout(() => {
+          overlayEl.classList.remove("active"); // fades back out over 3s
+
+          resumeTimeout = setTimeout(() => {
+            elapsedSec = 0;
+            updateBar();
+            inBreak = false;
+          }, FADE_MS);
+        }, FADE_MS + BREAK_HOLD_MS);
+      }
+
+      function resetTimer() {
+        clearTimeout(breakTimeout);
+        clearTimeout(resumeTimeout);
+        overlayEl.classList.remove("active");
+        inBreak = false;
+        elapsedSec = 0;
+        updateBar();
+      }
+
+      resetBtn.addEventListener("click", resetTimer);
+
+      setInterval(() => {
+        if (inBreak) return;
+        elapsedSec += 1;
+        updateBar();
+        if (elapsedSec >= FOCUS_DURATION_SEC) {
+          startBreak();
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
