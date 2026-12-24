@@ -20,6 +20,7 @@
       padding: 16px;
       gap: 14px;
       transition: color 0.2s ease;
+      overflow: hidden;
     }
 
     /* Top Header */
@@ -27,6 +28,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
     .app-title {
       font-size: 13px;
@@ -46,50 +48,6 @@
       border: 1px solid #262626;
       padding: 4px 8px;
       border-radius: 6px;
-    }
-    .streak-badge {
-      font-size: 11px;
-      font-weight: 500;
-      color: #8a8a8a;
-      background: #171717;
-      border: 1px solid #262626;
-      padding: 4px 8px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.2s ease;
-    }
-    .streak-badge svg {
-      width: 12px;
-      height: 12px;
-      stroke: currentColor;
-      fill: none;
-    }
-    .streak-badge.earned {
-      color: #4ade80;
-      border-color: #166534;
-      background: rgba(34, 197, 94, 0.08);
-    }
-    .streak-badge.earned svg {
-      fill: rgba(74, 222, 128, 0.18);
-    }
-    .pill-btn {
-      background: #181818;
-      color: #a3a3a3;
-      border: 1px solid #262626;
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .pill-btn:hover {
-      background: #242424;
-      color: #ffffff;
-      border-color: #404040;
     }
     .icon-btn {
       background: #181818;
@@ -120,354 +78,112 @@
       border-color: #404040;
     }
 
-    /* Settings & History Drawers */
-    .drawer-panel {
-      background: #141414;
-      border: 1px solid #262626;
-      border-radius: 10px;
-      padding: 14px;
+    /* View Container (Only ONE view visible at a time) */
+    .view {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-height: 340px;
+      min-height: 0;
+      gap: 14px;
       overflow-y: auto;
     }
-    .setting-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+
+    /* 1. HOME VIEW — Minimal Entry with Recent Streak */
+    .home-view {
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
     }
-    .setting-row {
+    .home-streak-trigger {
+      background: #161616;
+      border: 1px solid #2c2c2c;
+      border-radius: 99px;
+      padding: 16px 28px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #ededed;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+      animation: streakPulse 2.4s ease-in-out infinite;
+    }
+    .home-streak-trigger:hover {
+      background: #1d1d1d;
+      border-color: #4ade80;
+      transform: translateY(-2px);
+      animation: none;
+    }
+    @keyframes streakPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.12);
+        border-color: #2c2c2c;
+      }
+      50% {
+        box-shadow: 0 0 0 12px rgba(74, 222, 128, 0);
+        border-color: #3f3f46;
+      }
+    }
+    .home-streak-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
     }
-    .setting-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: #8a8a8a;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .setting-hint {
-      font-size: 10px;
-      color: #525252;
-      text-transform: none;
-      letter-spacing: normal;
-    }
-    .setting-divider {
-      height: 1px;
-      background: #222222;
-      width: 100%;
-    }
-
-    /* 30-Day Streak Line (Home Page) */
-    .streak-card {
-      background: #141414;
-      border: 1px solid #222222;
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .streak-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .streak-card-title {
-      font-size: 10px;
-      font-weight: 500;
-      color: #8a8a8a;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .streak-card-title svg {
-      width: 12px;
-      height: 12px;
+    .home-streak-icon {
+      width: 22px;
+      height: 22px;
       stroke: #4ade80;
-      fill: none;
+      fill: rgba(74, 222, 128, 0.12);
       stroke-width: 1.8;
     }
-    .streak-card-meta {
-      font-size: 10px;
-      color: #5e5e5e;
+    .home-streak-count {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
     }
-    .streak-strip {
-      display: grid;
-      grid-template-columns: repeat(30, 1fr);
-      gap: 3px;
-      align-items: center;
-    }
-    .streak-cell {
-      height: 12px;
-      border-radius: 3px;
-      background: #1d1d1d;
-      border: 1px solid #262626;
-      transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
-      cursor: default;
-    }
-    .streak-cell:hover {
-      transform: scaleY(1.25);
-      border-color: #404040;
-    }
-    .streak-cell.completed {
-      background: #22c55e;
-      border-color: #16a34a;
-      box-shadow: 0 0 6px rgba(34, 197, 94, 0.18);
-    }
-    .streak-cell.today {
-      border-color: #60a5fa;
-    }
-    .streak-cell.today.completed {
-      border-color: #86efac;
-    }
-    .streak-legend {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 9px;
-      color: #525252;
-    }
-    .streak-legend-items {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .legend-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .legend-dot i {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 2px;
-      background: #1d1d1d;
-      border: 1px solid #262626;
-    }
-    .legend-dot.done i {
-      background: #22c55e;
-      border-color: #16a34a;
-    }
-
-    /* History Stats & 24h Bars */
-    .history-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stat-card {
-      background: #0f0f0f;
-      border: 1px solid #222222;
-      border-radius: 8px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .stat-top {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      color: #6b6b6b;
-    }
-    .stat-top svg {
+    .home-streak-cell {
       width: 12px;
       height: 12px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      border-radius: 3px;
+      background: #242424;
+      border: 1px solid #3f3f46;
     }
-    .stat-value {
-      font-size: 14px;
-      font-weight: 600;
-      color: #e5e5e5;
-      letter-spacing: -0.01em;
-    }
-    .stat-label {
-      font-size: 9px;
-      color: #737373;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .history-day {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .history-day-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: #a3a3a3;
-    }
-    .history-day-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: #737373;
-    }
-    .streak-mark {
-      color: #4ade80;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .day-bar-track {
-      position: relative;
-      width: 100%;
-      height: 8px;
-      background: #1a1a1a;
-      border: 1px solid #242424;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .day-bar-segment {
-      position: absolute;
-      top: 0;
-      bottom: 0;
+    .home-streak-cell.completed {
       background: #22c55e;
-      opacity: 0.85;
-      border-radius: 99px;
+      border-color: #4ade80;
     }
-    .hour-scale {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      color: #4a4a4a;
-      padding: 0 1px;
-    }
-
-    /* Toggle Switch */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 36px;
-      height: 20px;
-      flex-shrink: 0;
-    }
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #242424;
-      border: 1px solid #333333;
-      border-radius: 20px;
-      transition: 0.2s;
-    }
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 14px;
-      width: 14px;
-      left: 2px;
-      bottom: 2px;
-      background-color: #8a8a8a;
-      border-radius: 50%;
-      transition: 0.2s;
-    }
-    .switch input:checked + .slider {
-      background-color: #1e293b;
-      border-color: #3b82f6;
-    }
-    .switch input:checked + .slider:before {
-      transform: translateX(16px);
-      background-color: #60a5fa;
-    }
-
-    select,
-    .setting-input {
-      width: 100%;
-      background: #0f0f0f;
-      color: #e5e5e5;
-      border: 1px solid #2a2a2a;
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.15s, color 0.2s;
-    }
-    select { cursor: pointer; }
-    select:hover, select:focus, .setting-input:hover, .setting-input:focus {
-      border-color: #404040;
-    }
-    .setting-input:focus { border-color: #3b82f6; }
-    .setting-input::placeholder { color: #4a4a4a; }
-
-    .add-row { display: flex; gap: 6px; }
-    .add-row input {
-      flex: 1;
-      background: #0f0f0f;
-      color: #f5f5f5;
-      border: 1px solid #2a2a2a;
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 13px;
-      outline: none;
-    }
-    .add-row input:focus { border-color: #3b82f6; }
-    .add-btn {
-      background: #222222;
-      color: #ffffff;
-      border: 1px solid #333333;
-      border-radius: 7px;
-      width: 34px;
-      height: 32px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    .add-btn:hover { background: #2e2e2e; }
-
-    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-    .chip {
-      background: #1d1d1d;
-      border: 1px solid #2e2e2e;
-      color: #e5e5e5;
-      font-size: 12px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .chip button {
-      background: none;
-      border: none;
+    .home-streak-hint {
+      font-size: 11px;
       color: #737373;
-      font-size: 13px;
-      cursor: pointer;
+      letter-spacing: 0.03em;
     }
-    .chip button:hover { color: #ef4444; }
+    .target-toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: #1a1a1a;
+      color: #4ade80;
+      border: 1px solid #166534;
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 100;
+    }
+    .target-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
-    /* Input Box + Cache Progress Bar Wrapper */
+    /* 2. WORKSPACE VIEW (Input + Timer + Recent Articles / Reader) */
     .input-wrapper {
       display: flex;
       flex-direction: column;
+      flex-shrink: 0;
     }
     textarea {
       width: 100%;
@@ -486,7 +202,7 @@
     textarea:focus { border-color: #3b82f6; }
     textarea::placeholder { color: #525252; }
 
-    /* Green Cache Progress Bar (2px below input text) */
+    /* Green Cache Progress Bar */
     .cache-progress-track {
       width: 100%;
       height: 3px;
@@ -503,7 +219,7 @@
       transition: width 0.25s ease;
     }
 
-    /* Subtle 10-minute focus timer line (20% brighter) */
+    /* Brighter 10-minute focus timer line */
     .focus-timer-row {
       display: flex;
       align-items: center;
@@ -513,21 +229,21 @@
     .focus-timer-track {
       flex: 1;
       height: 2px;
-      background: #111111;
+      background: #1a1a1a;
       border-radius: 99px;
       overflow: hidden;
     }
     .focus-timer-fill {
       height: 100%;
       width: 0%;
-      background: #4b4b4b;
+      background: #787878;
       border-radius: 99px;
       transition: width 1s linear;
     }
     .focus-timer-reset {
       background: transparent;
       border: none;
-      color: #2c2c2c;
+      color: #404040;
       cursor: pointer;
       padding: 0 2px;
       display: flex;
@@ -541,35 +257,17 @@
       fill: none;
       stroke-width: 2;
     }
-    .focus-timer-row:hover .focus-timer-reset,
-    .focus-timer-reset:focus {
-      color: #6b6b6b;
-      outline: none;
+    .focus-timer-row:hover .focus-timer-reset {
+      color: #a3a3a3;
     }
 
-    /* 30s Break Overlay (slow 3s fade in/out) */
-    .break-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 9999;
-      transition: opacity 3s ease-in-out;
-    }
-    .break-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Home Recents View (Shown below input when loaded) */
+    /* Recents inside Workspace */
     .recents-section {
       flex: 1;
       display: flex;
       flex-direction: column;
       gap: 10px;
       overflow-y: auto;
-      padding-top: 2px;
     }
     .recents-list {
       display: flex;
@@ -608,18 +306,6 @@
       color: #4ade80;
       font-weight: 500;
     }
-    .empty-recents {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #4a4a4a;
-      font-size: 13px;
-      border: 1px dashed #222222;
-      border-radius: 10px;
-      padding: 20px;
-      text-align: center;
-    }
 
     /* Reader Area */
     .reader {
@@ -636,7 +322,6 @@
       line-height: 1.6;
       color: #a3a3a3;
       cursor: text;
-      transition: color 0.2s ease;
     }
     .divider {
       height: 1px;
@@ -656,7 +341,6 @@
       color: #ffffff;
       font-weight: 450;
       cursor: text;
-      transition: color 0.2s ease;
     }
     .refresh-btn {
       background: transparent;
@@ -671,16 +355,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s;
     }
     .refresh-btn:hover:not(:disabled) {
       color: #ffffff;
       border-color: #404040;
       background: #1c1c1c;
-    }
-    .refresh-btn:disabled {
-      opacity: 0.25;
-      cursor: default;
     }
     .placeholder-text {
       color: #404040;
@@ -693,6 +372,7 @@
       align-items: center;
       justify-content: space-between;
       padding-top: 8px;
+      flex-shrink: 0;
     }
     .nav-btn {
       background: #181818;
@@ -706,18 +386,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s, border-color 0.15s, color 0.2s;
     }
-    .nav-btn:hover:not(:disabled) {
-      background: #242424;
-      border-color: #3a3a3a;
-    }
-    .nav-btn:disabled {
-      opacity: 0.25;
-      cursor: default;
-    }
-
-    /* Direct Sentence Input Counter */
+    .nav-btn:disabled { opacity: 0.25; cursor: default; }
     .counter-box {
       display: flex;
       align-items: center;
@@ -735,126 +405,254 @@
       font-size: 12px;
       text-align: center;
       outline: none;
-      -moz-appearance: textfield;
-      transition: color 0.2s;
-    }
-    .sentence-input::-webkit-outer-spin-button,
-    .sentence-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    .sentence-input:focus {
-      border-color: #3b82f6;
-    }
-    .sentence-input:disabled {
-      opacity: 0.4;
     }
 
-    /* Night Mode: Dimmed whitish-black text palette (low glare on dark background) */
-    body.night-mode {
-      color: #6e6e6e;
+    /* 3. SETTINGS & 4. HISTORY FULL-PAGE VIEWS */
+    .panel-card {
+      background: #141414;
+      border: 1px solid #262626;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .setting-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #8a8a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .setting-hint {
+      font-size: 10px;
+      color: #525252;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .setting-divider {
+      height: 1px;
+      background: #222222;
+      width: 100%;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #242424;
+      border: 1px solid #333333;
+      border-radius: 20px;
+      transition: 0.2s;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #8a8a8a;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background-color: #1e293b; border-color: #3b82f6; }
+    .switch input:checked + .slider:before { transform: translateX(16px); background-color: #60a5fa; }
+
+    select,
+    .setting-input {
+      width: 100%;
+      background: #0f0f0f;
+      color: #e5e5e5;
+      border: 1px solid #2a2a2a;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .add-row { display: flex; gap: 6px; }
+    .add-row input {
+      flex: 1;
+      background: #0f0f0f;
+      color: #f5f5f5;
+      border: 1px solid #2a2a2a;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .add-btn {
+      background: #222222;
+      color: #ffffff;
+      border: 1px solid #333333;
+      border-radius: 7px;
+      width: 34px;
+      height: 32px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .chip {
+      background: #1d1d1d;
+      border: 1px solid #2e2e2e;
+      color: #e5e5e5;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip button { background: none; border: none; color: #737373; cursor: pointer; }
+
+    /* History Stats & 30-Day Strip */
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-card {
+      background: #0f0f0f;
+      border: 1px solid #222222;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #6b6b6b;
+    }
+    .stat-top svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+    }
+    .stat-value { font-size: 14px; font-weight: 600; color: #e5e5e5; }
+    .stat-label { font-size: 9px; color: #737373; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .streak-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .streak-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: #1d1d1d;
+      border: 1px solid #262626;
+    }
+    .streak-cell.completed {
+      background: #22c55e;
+      border-color: #16a34a;
+    }
+    .streak-cell.today {
+      border-color: #60a5fa;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-day { display: flex; flex-direction: column; gap: 4px; }
+    .history-day-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #a3a3a3;
+    }
+    .day-bar-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: #1a1a1a;
+      border: 1px solid #242424;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .day-bar-segment {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #22c55e;
+      opacity: 0.85;
+      border-radius: 99px;
+    }
+    .hour-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: #4a4a4a;
+    }
+    .streak-mark { color: #4ade80; font-weight: 500; }
+
+    /* 30s Break Overlay */
+    .break-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 3s ease-in-out;
+    }
+    .break-overlay.active { opacity: 1; pointer-events: auto; }
+
+    /* Night Mode */
+    body.night-mode { color: #6e6e6e; }
     body.night-mode .app-title,
-    body.night-mode .setting-label,
-    body.night-mode .streak-card-title {
-      color: #5e5e5e;
-    }
+    body.night-mode .setting-label { color: #5e5e5e; }
     body.night-mode .lang-badge,
-    body.night-mode .streak-badge,
-    body.night-mode .pill-btn,
     body.night-mode .icon-btn,
     body.night-mode .nav-btn,
-    body.night-mode .sentence-input,
-    body.night-mode select,
-    body.night-mode .setting-input,
-    body.night-mode .add-row input,
-    body.night-mode .add-btn,
-    body.night-mode .chip {
-      color: #6b6b6b;
-    }
-    body.night-mode .streak-badge.earned,
-    body.night-mode .streak-mark {
-      color: #3b7a57;
-    }
+    body.night-mode textarea { color: #6b6b6b; }
+    body.night-mode .focus-timer-fill { background: #5c5c5c; }
+    body.night-mode .original { color: #5c5c5c; }
+    body.night-mode .translated { color: #7d7d7d; }
     body.night-mode .streak-cell.completed,
-    body.night-mode .legend-dot.done i,
-    body.night-mode .day-bar-segment {
-      background: #166534;
-      border-color: #14532d;
-      box-shadow: none;
-    }
-    body.night-mode .pill-btn:hover,
-    body.night-mode .icon-btn:hover,
-    body.night-mode .icon-btn.active,
-    body.night-mode .nav-btn:hover:not(:disabled),
-    body.night-mode .refresh-btn:hover:not(:disabled) {
-      color: #8a8a8a;
-    }
-    body.night-mode textarea {
-      color: #6b6b6b;
-    }
-    body.night-mode textarea::placeholder,
-    body.night-mode .setting-input::placeholder {
-      color: #3a3a3a;
-    }
-    body.night-mode .recent-preview,
-    body.night-mode .stat-value {
-      color: #6e6e6e;
-    }
-    body.night-mode .recent-meta,
-    body.night-mode .counter-box,
-    body.night-mode .history-day-header,
-    body.night-mode .history-day-meta,
-    body.night-mode .stat-label,
-    body.night-mode .streak-card-meta,
-    body.night-mode .streak-legend {
-      color: #525252;
-    }
-    body.night-mode .offline-pill,
-    body.night-mode .cache-progress-fill {
-      background: #166534;
-    }
-    body.night-mode .offline-pill {
-      background: transparent;
-      color: #3b7a57;
-    }
-    body.night-mode .focus-timer-fill {
-      background: #3d3d3d;
-    }
-    body.night-mode .original {
-      color: #5c5c5c;
-    }
-    body.night-mode .translated {
-      color: #7d7d7d;
-    }
-    body.night-mode .placeholder-text {
-      color: #383838;
-    }
+    body.night-mode .day-bar-segment,
+    body.night-mode .cache-progress-fill { background: #166534; border-color: #14532d; }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <!-- Single-line persistent header -->
   <div class="top-bar">
     <span class="app-title">Sentence Translator</span>
     <div class="header-meta">
-      <button id="showRecentsBtn" class="pill-btn hidden" title="Save progress & return to Home">HOME</button>
-      <span id="streakBadge" class="streak-badge" title="Daily streak (1h goal per day)">
-        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2c.5 3.5 3.5 5 3.5 9a3.5 3.5 0 1 1-7 0c0-1.5.6-2.8 1.5-3.8-.2 1.2.4 2.2 1.2 2.6-.1-2.6.8-5.1.8-7.8Z"/>
-          <path d="M12 22c4 0 7-3 7-7 0-4.2-3.5-7-4.5-9.5-.5 1.5-1.2 2.5-2.5 3.5"/>
-        </svg>
-        <span id="streakCountText">0</span>
-      </span>
+      <button id="homeNavBtn" class="icon-btn active" title="Home">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+      </button>
       <span id="langBadge" class="lang-badge">Hindi</span>
-      <button id="historyBtn" class="icon-btn" title="Usage History">
-        <svg viewBox="0 0 24 24">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-          <path d="M3 3v5h5"/>
-          <path d="M12 7v5l3 2"/>
-        </svg>
+      <button id="historyBtn" class="icon-btn" title="Stats & History">
+        <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
       </button>
       <button id="settingsBtn" class="icon-btn" title="Settings">
         <svg viewBox="0 0 24 24">
@@ -865,151 +663,162 @@
     </div>
   </div>
 
-  <!-- Settings Drawer -->
-  <div id="settingsPanel" class="drawer-panel hidden">
-    <div class="setting-row">
-      <div class="setting-group" style="gap: 2px;">
-        <span class="setting-label">Night Mode</span>
-        <span class="setting-hint">Dim text for low-glare reading</span>
+  <!-- Toast shown briefly when streak pill is clicked -->
+  <div id="targetToast" class="target-toast">1 hour target</div>
+
+  <!-- VIEW 1: HOME (Only recent streak visible, pulsed to invite click) -->
+  <div id="homeView" class="view home-view">
+    <button id="homeStreakBtn" class="home-streak-trigger" title="Start translating">
+      <div class="home-streak-row">
+        <svg class="home-streak-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c.5 3.5 3.5 5 3.5 9a3.5 3.5 0 1 1-7 0c0-1.5.6-2.8 1.5-3.8-.2 1.2.4 2.2 1.2 2.6-.1-2.6.8-5.1.8-7.8Z"/>
+        </svg>
+        <span id="homeStreakCount" class="home-streak-count">Day 1</span>
+        <span id="homeStreakCell" class="home-streak-cell"></span>
       </div>
-      <label class="switch" title="Toggle Night Mode">
-        <input type="checkbox" id="nightModeToggle" />
-        <span class="slider"></span>
-      </label>
+      <span class="home-streak-hint">Tap to start</span>
+    </button>
+  </div>
+
+  <!-- VIEW 2: WORKSPACE (Input Box + Timer + Recents / Reader) -->
+  <div id="workspaceView" class="view hidden">
+    <div class="input-wrapper">
+      <textarea id="inputText" placeholder="Paste or type text here..."></textarea>
+      <div id="cacheProgressTrack" class="cache-progress-track hidden" title="0 / 0 cached">
+        <div id="cacheProgressFill" class="cache-progress-fill"></div>
+      </div>
+      <div class="focus-timer-row">
+        <div class="focus-timer-track" title="10-minute focus cycle">
+          <div id="focusTimerFill" class="focus-timer-fill"></div>
+        </div>
+        <button id="focusTimerResetBtn" class="focus-timer-reset" title="Reset 10-minute timer">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
     </div>
 
-    <div class="setting-divider"></div>
-
-    <div class="setting-group">
-      <label class="setting-label" for="targetLang">Target Language</label>
-      <select id="targetLang"></select>
-    </div>
-
-    <div class="setting-divider"></div>
-
-    <div class="setting-group">
+    <!-- Recent Articles -->
+    <div id="recentsSection" class="recents-section">
       <div class="setting-label">
-        <span>Search Suffix</span>
-        <span class="setting-hint">double-click word</span>
+        <span>Recent Translations (Last 5)</span>
+        <span class="setting-hint">Saved offline</span>
       </div>
-      <input type="text" id="searchSuffixInput" class="setting-input" placeholder="e.g. meaning in hindi" />
+      <div id="recentsList" class="recents-list"></div>
     </div>
 
-    <div class="setting-divider"></div>
+    <!-- Translation Reader -->
+    <div id="readerArea" class="reader hidden">
+      <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
+      <div class="divider"></div>
+      <div class="translated-row">
+        <div id="translatedSentence" class="translated placeholder-text">—</div>
+        <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
+      </div>
+    </div>
 
-    <div class="setting-group">
+    <div id="navBar" class="nav hidden">
+      <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
+      <div class="counter-box">
+        <input type="number" id="sentenceInput" class="sentence-input" min="0" value="0" disabled />
+        <span>/ <span id="totalSentences">0</span></span>
+      </div>
+      <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: STATS & HISTORY -->
+  <div id="historyView" class="view hidden">
+    <div class="panel-card">
       <div class="setting-label">
-        <span>Line Splitters</span>
-        <span class="setting-hint">use \n for new line</span>
+        <span>Daily Usage & Streak</span>
+        <span class="setting-hint">Goal: 1h / day</span>
       </div>
-      <div class="add-row">
-        <input type="text" id="newSplitterInput" placeholder="e.g. . or , or । or ; or \n" />
-        <button id="addSplitterBtn" class="add-btn" title="Add splitter">+</button>
-      </div>
-      <div id="splitterChips" class="chip-list"></div>
-    </div>
-  </div>
 
-  <!-- Usage History & Streak Drawer -->
-  <div id="historyPanel" class="drawer-panel hidden">
-    <div class="setting-label">
-      <span>Daily Usage & Streak</span>
-      <span class="setting-hint">Goal: 1h / day</span>
-    </div>
-
-    <div class="history-stats">
-      <div class="stat-card">
-        <div class="stat-top">
-          <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span class="stat-label">Streak</span>
+      <div class="history-stats">
+        <div class="stat-card">
+          <div class="stat-top">
+            <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span class="stat-label">Streak</span>
+          </div>
+          <span id="statStreak" class="stat-value">0 days</span>
         </div>
-        <span id="statStreak" class="stat-value">0 days</span>
-      </div>
-      <div class="stat-card">
-        <div class="stat-top">
-          <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-          <span class="stat-label">Daily Avg</span>
+        <div class="stat-card">
+          <div class="stat-top">
+            <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            <span class="stat-label">Daily Avg</span>
+          </div>
+          <span id="statAverage" class="stat-value">0m</span>
         </div>
-        <span id="statAverage" class="stat-value">0m</span>
-      </div>
-      <div class="stat-card">
-        <div class="stat-top">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span class="stat-label">Total Use</span>
+        <div class="stat-card">
+          <div class="stat-top">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span class="stat-label">Total Use</span>
+          </div>
+          <span id="statTotal" class="stat-value">0m</span>
         </div>
-        <span id="statTotal" class="stat-value">0m</span>
       </div>
-    </div>
 
-    <div class="setting-divider"></div>
+      <div class="setting-divider"></div>
 
-    <div id="historyList" class="history-list"></div>
-  </div>
-
-  <!-- Input Text Box, Cache Progress Bar & Subtle 10m Timer Line -->
-  <div class="input-wrapper">
-    <textarea id="inputText" placeholder="Paste or type text here..."></textarea>
-    <div id="cacheProgressTrack" class="cache-progress-track hidden" title="0 / 0 cached">
-      <div id="cacheProgressFill" class="cache-progress-fill"></div>
-    </div>
-    <div class="focus-timer-row">
-      <div class="focus-timer-track" title="10-minute focus cycle">
-        <div id="focusTimerFill" class="focus-timer-fill"></div>
-      </div>
-      <button id="focusTimerResetBtn" class="focus-timer-reset" title="Reset 10-minute timer">
-        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- Home View: 30-Day Streak Line + Recent 5 Translations -->
-  <div id="recentsSection" class="recents-section">
-    <div class="streak-card">
-      <div class="streak-card-header">
-        <span class="streak-card-title">
-          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-          Last 30 Days
-        </span>
-        <span id="streakSummaryMeta" class="streak-card-meta">0 / 30 completed</span>
-      </div>
-      <div id="streakStrip" class="streak-strip"></div>
-      <div class="streak-legend">
-        <span>30d ago</span>
-        <div class="streak-legend-items">
-          <span class="legend-dot"><i></i> &lt;1h</span>
-          <span class="legend-dot done"><i></i> 1h+</span>
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Streak Days</span>
+          <span id="streakStripMeta" class="setting-hint">1 / 30 max</span>
         </div>
-        <span>Today</span>
+        <div id="streakStrip" class="streak-strip"></div>
+      </div>
+
+      <div class="setting-divider"></div>
+
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: SETTINGS -->
+  <div id="settingsView" class="view hidden">
+    <div class="panel-card">
+      <div class="setting-row">
+        <div class="setting-group" style="gap: 2px;">
+          <span class="setting-label">Night Mode</span>
+          <span class="setting-hint">Dim text for low-glare reading</span>
+        </div>
+        <label class="switch" title="Toggle Night Mode">
+          <input type="checkbox" id="nightModeToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-divider"></div>
+
+      <div class="setting-group">
+        <label class="setting-label" for="targetLang">Target Language</label>
+        <select id="targetLang"></select>
+      </div>
+
+      <div class="setting-divider"></div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Search Suffix</span>
+          <span class="setting-hint">double-click word</span>
+        </div>
+        <input type="text" id="searchSuffixInput" class="setting-input" placeholder="e.g. meaning in hindi" />
+      </div>
+
+      <div class="setting-divider"></div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>Line Splitters</span>
+          <span class="setting-hint">use \n for new line</span>
+        </div>
+        <div class="add-row">
+          <input type="text" id="newSplitterInput" placeholder="e.g. . or , or । or ; or \n" />
+          <button id="addSplitterBtn" class="add-btn" title="Add splitter">+</button>
+        </div>
+        <div id="splitterChips" class="chip-list"></div>
       </div>
     </div>
-
-    <div class="setting-label">
-      <span>Recent Translations (Last 5)</span>
-      <span class="setting-hint">Saved offline</span>
-    </div>
-    <div id="recentsList" class="recents-list"></div>
-  </div>
-
-  <!-- Translation Reader (Visible when text is entered or a recent item is clicked) -->
-  <div id="readerArea" class="reader hidden">
-    <div id="originalSentence" class="original placeholder-text">Waiting for text...</div>
-    <div class="divider"></div>
-    <div class="translated-row">
-      <div id="translatedSentence" class="translated placeholder-text">—</div>
-      <button id="refreshBtn" class="refresh-btn" disabled title="Refresh translation">↻</button>
-    </div>
-  </div>
-
-  <!-- Bottom Navigation (Visible alongside Reader) -->
-  <div id="navBar" class="nav hidden">
-    <button id="prevBtn" class="nav-btn" disabled title="Previous (Left Arrow)">←</button>
-
-    <div class="counter-box">
-      <input type="number" id="sentenceInput" class="sentence-input" min="0" value="0" disabled title="Enter sentence number and press Enter" />
-      <span>/ <span id="totalSentences">0</span></span>
-    </div>
-
-    <button id="nextBtn" class="nav-btn" disabled title="Next (Right Arrow)">→</button>
   </div>
 
   <!-- 30-second Break Blackout Overlay -->
@@ -1020,6 +829,45 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+
+    // SPA View Router — Only one screen visible at a time
+    const views = {
+      home: document.getElementById("homeView"),
+      workspace: document.getElementById("workspaceView"),
+      history: document.getElementById("historyView"),
+      settings: document.getElementById("settingsView"),
+    };
+    const navButtons = {
+      home: document.getElementById("homeNavBtn"),
+      history: document.getElementById("historyBtn"),
+      settings: document.getElementById("settingsBtn"),
+    };
+
+    function showView(name) {
+      Object.entries(views).forEach(([k, el]) => {
+        el.classList.toggle("hidden", k !== name);
+      });
+      Object.entries(navButtons).forEach(([k, btn]) => {
+        btn.classList.toggle("active", k === name);
+      });
+      if (name === "history" && window.__renderHistoryView) {
+        window.__renderHistoryView();
+      }
+    }
+
+    navButtons.home.addEventListener("click", () => showView("home"));
+    navButtons.history.addEventListener("click", () => showView("history"));
+    navButtons.settings.addEventListener("click", () => showView("settings"));
+
+    // Home Streak Button: shows "1 hour target" & opens Workspace
+    const targetToast = document.getElementById("targetToast");
+    let toastTimer = null;
+    document.getElementById("homeStreakBtn").addEventListener("click", () => {
+      targetToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => targetToast.classList.remove("show"), 2000);
+      showView("workspace");
+    });
 
     // 10-Minute Focus Timer & 30s Fade-to-Black Break
     (() => {
@@ -1063,7 +911,6 @@
       }
 
       resetBtn.addEventListener("click", resetTimer);
-
       setInterval(() => {
         if (inBreak) return;
         elapsedSec += 1;
@@ -1072,31 +919,52 @@
       }, 1000);
     })();
 
-    // Daily Streak (1h goal), 30-Day Home Strip & 24-Hour Usage History
+    // Daily Streak (Starts at 1 day on first use, grows by 1/day up to max 30 recent)
     (() => {
       const STORAGE_KEY = "st_usage_history_v1";
+      const FIRST_USE_KEY = "st_first_use_date_v1";
       const STREAK_GOAL_SEC = 3600; // 1 hour
 
-      const historyBtn = document.getElementById("historyBtn");
-      const historyPanel = document.getElementById("historyPanel");
-      const settingsBtn = document.getElementById("settingsBtn");
-      const settingsPanel = document.getElementById("settingsPanel");
-      const streakBadge = document.getElementById("streakBadge");
-      const streakCountText = document.getElementById("streakCountText");
-      const streakStrip = document.getElementById("streakStrip");
-      const streakSummaryMeta = document.getElementById("streakSummaryMeta");
+      const homeStreakCount = document.getElementById("homeStreakCount");
+      const homeStreakCell = document.getElementById("homeStreakCell");
       const statStreak = document.getElementById("statStreak");
       const statAverage = document.getElementById("statAverage");
       const statTotal = document.getElementById("statTotal");
+      const streakStrip = document.getElementById("streakStrip");
+      const streakStripMeta = document.getElementById("streakStripMeta");
       const historyList = document.getElementById("historyList");
 
-      function getTodayKey(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
+      function formatDateKey(d) {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
         return `${y}-${m}-${day}`;
+      }
+
+      function getTodayKey(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        return formatDateKey(d);
+      }
+
+      function ensureFirstUseDate() {
+        let first = localStorage.getItem(FIRST_USE_KEY);
+        if (!first) {
+          first = getTodayKey(0);
+          localStorage.setItem(FIRST_USE_KEY, first);
+        }
+        return first;
+      }
+
+      function getDaysSinceFirstUse() {
+        const firstStr = ensureFirstUseDate();
+        const [y, m, d] = firstStr.split("-").map(Number);
+        const firstDate = new Date(y, m - 1, d);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffDays = Math.floor((today - firstDate) / 86400000);
+        return Math.max(1, Math.min(30, diffDays + 1)); // starts at 1, caps at 30 recent
       }
 
       function loadHistory() {
@@ -1115,17 +983,14 @@
         const totalMin = Math.floor(sec / 60);
         const h = Math.floor(totalMin / 60);
         const m = totalMin % 60;
-        if (h > 0) return `${h}h ${m}m`;
-        return `${m}m`;
+        return h > 0 ? `${h}h ${m}m` : `${m}m`;
       }
 
       function calculateStreak(data) {
         let streak = 0;
         let offset = 0;
         const today = getTodayKey(0);
-        const todaySec = data[today]?.seconds || 0;
-
-        if (todaySec < STREAK_GOAL_SEC) offset = -1;
+        if ((data[today]?.seconds || 0) < STREAK_GOAL_SEC) offset = -1;
 
         while (true) {
           const key = getTodayKey(offset);
@@ -1139,11 +1004,22 @@
         return streak;
       }
 
+      function updateHomeStreak(data) {
+        const today = getTodayKey(0);
+        const todaySec = data[today]?.seconds || 0;
+        const completed = todaySec >= STREAK_GOAL_SEC;
+        const dayCount = getDaysSinceFirstUse();
+
+        homeStreakCount.textContent = `Day ${dayCount}`;
+        homeStreakCell.classList.toggle("completed", completed);
+      }
+
       function renderStreakStrip(data) {
+        const count = getDaysSinceFirstUse();
         streakStrip.innerHTML = "";
         let completedCount = 0;
 
-        for (let i = -29; i <= 0; i++) {
+        for (let i = -(count - 1); i <= 0; i++) {
           const key = getTodayKey(i);
           const sec = data[key]?.seconds || 0;
           const completed = sec >= STREAK_GOAL_SEC;
@@ -1157,7 +1033,7 @@
           streakStrip.appendChild(cell);
         }
 
-        streakSummaryMeta.textContent = `${completedCount} / 30 completed`;
+        streakStripMeta.textContent = `${completedCount} / ${count} completed (max 30)`;
       }
 
       function mergeMinutesToRanges(minutesArr) {
@@ -1166,28 +1042,17 @@
         const ranges = [];
         let start = sorted[0];
         let end = sorted[0];
-
         for (let i = 1; i < sorted.length; i++) {
-          if (sorted[i] <= end + 1) {
-            end = sorted[i];
-          } else {
-            ranges.push([start, end + 1]);
-            start = sorted[i];
-            end = sorted[i];
-          }
+          if (sorted[i] <= end + 1) end = sorted[i];
+          else { ranges.push([start, end + 1]); start = sorted[i]; end = sorted[i]; }
         }
         ranges.push([start, end + 1]);
         return ranges;
       }
 
-      function updateBadgeAndStats(data) {
-        const today = getTodayKey(0);
+      function renderHistory() {
+        const data = loadHistory();
         const streak = calculateStreak(data);
-        const earnedToday = (data[today]?.seconds || 0) >= STREAK_GOAL_SEC;
-
-        streakCountText.textContent = streak;
-        streakBadge.classList.toggle("earned", earnedToday);
-
         const keys = Object.keys(data).sort().reverse();
         const totalSec = keys.reduce((acc, k) => acc + (data[k]?.seconds || 0), 0);
         const avgSec = keys.length ? Math.round(totalSec / keys.length) : 0;
@@ -1197,18 +1062,12 @@
         statTotal.textContent = formatDuration(totalSec);
 
         renderStreakStrip(data);
-        return keys;
-      }
-
-      function renderHistory() {
-        const data = loadHistory();
-        const keys = updateBadgeAndStats(data);
         historyList.innerHTML = "";
 
         if (keys.length === 0) {
           const empty = document.createElement("div");
           empty.className = "setting-hint";
-          empty.textContent = "No usage recorded yet. Keep the tab open to start tracking.";
+          empty.textContent = "No usage recorded yet.";
           historyList.appendChild(empty);
           return;
         }
@@ -1223,26 +1082,16 @@
 
           const dayEl = document.createElement("div");
           dayEl.className = "history-day";
-
-          const header = document.createElement("div");
-          header.className = "history-day-header";
-
-          const label = document.createElement("span");
-          label.textContent = key === today ? "Today" : key === yesterday ? "Yesterday" : key;
-
-          const meta = document.createElement("div");
-          meta.className = "history-day-meta";
-          meta.innerHTML = `${achieved ? '<span class="streak-mark">✓ 1h+</span>' : ""}<span>${formatDuration(sec)}</span>`;
-
-          header.appendChild(label);
-          header.appendChild(meta);
+          dayEl.innerHTML = `
+            <div class="history-day-header">
+              <span>${key === today ? "Today" : key === yesterday ? "Yesterday" : key}</span>
+              <span>${achieved ? '<span class="streak-mark">✓ 1h+</span> · ' : ""}${formatDuration(sec)}</span>
+            </div>
+          `;
 
           const track = document.createElement("div");
           track.className = "day-bar-track";
-          track.title = `${key}: ${formatDuration(sec)}`;
-
-          const ranges = mergeMinutesToRanges(entry.minutes || []);
-          ranges.forEach(([startMin, endMin]) => {
+          mergeMinutesToRanges(entry.minutes || []).forEach(([startMin, endMin]) => {
             const seg = document.createElement("div");
             seg.className = "day-bar-segment";
             seg.style.left = `${(startMin / 1440) * 100}%`;
@@ -1254,28 +1103,13 @@
           scale.className = "hour-scale";
           scale.innerHTML = "<span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span>";
 
-          dayEl.appendChild(header);
           dayEl.appendChild(track);
           dayEl.appendChild(scale);
           historyList.appendChild(dayEl);
         });
       }
 
-      historyBtn.addEventListener("click", () => {
-        const willOpen = historyPanel.classList.contains("hidden");
-        settingsPanel.classList.add("hidden");
-        settingsBtn.classList.remove("active");
-        historyPanel.classList.toggle("hidden", !willOpen);
-        historyBtn.classList.toggle("active", willOpen);
-        if (willOpen) renderHistory();
-      });
-
-      settingsBtn.addEventListener("click", () => {
-        if (!historyPanel.classList.contains("hidden")) {
-          historyPanel.classList.add("hidden");
-          historyBtn.classList.remove("active");
-        }
-      });
+      window.__renderHistoryView = renderHistory;
 
       function tickUsage() {
         if (document.hidden) return;
@@ -1285,21 +1119,18 @@
 
         const data = loadHistory();
         if (!data[key]) data[key] = { seconds: 0, minutes: [] };
-
         data[key].seconds += 10;
         if (!data[key].minutes.includes(minuteOfDay)) {
           data[key].minutes.push(minuteOfDay);
         }
 
         saveHistory(data);
-        if (!historyPanel.classList.contains("hidden")) {
-          renderHistory();
-        } else {
-          updateBadgeAndStats(data);
-        }
+        updateHomeStreak(data);
+        if (!views.history.classList.contains("hidden")) renderHistory();
       }
 
-      updateBadgeAndStats(loadHistory());
+      ensureFirstUseDate();
+      updateHomeStreak(loadHistory());
       setInterval(tickUsage, 10 * 1000);
     })();
   </script>
