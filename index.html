@@ -96,7 +96,7 @@
       overflow-y: auto;
     }
 
-    /* 1. HOME VIEW — Minimal Entry with Recent Streak Row (max 14) */
+    /* 1. HOME VIEW — Minimal Entry with Linked 14-Day Streak Row */
     .home-view {
       align-items: center;
       justify-content: center;
@@ -110,10 +110,10 @@
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
       color: #ededed;
-      max-width: 92%;
+      max-width: 94%;
       transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
       animation: streakPulse 2.4s ease-in-out infinite;
     }
@@ -155,11 +155,44 @@
       align-items: center;
       justify-content: center;
       flex-wrap: nowrap;
-      gap: 5px;
+      gap: 0;
     }
     .home-streak-strip .streak-cell {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #1d1d1d;
+      border: 1px solid #2a2a2a;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .home-streak-strip .streak-cell.today {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border-color: #60a5fa;
+    }
+    .home-streak-strip .streak-cell.completed {
+      background: #22c55e;
+      border-color: #4ade80;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+    }
+    .home-streak-strip .streak-cell.today.completed {
+      border-color: #86efac;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.55);
+    }
+    .streak-link {
+      width: 6px;
+      height: 2px;
+      background: transparent;
+      position: relative;
+      z-index: 1;
+    }
+    .streak-link.linked {
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #4ade80, #22c55e);
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.45);
     }
     .home-streak-hint {
       font-size: 11px;
@@ -661,7 +694,7 @@
     }
     .streak-mark { color: #4ade80; font-weight: 500; }
 
-    /* 30s Break Overlay */
+    /* Break Overlay (30s short / 2m long) */
     .break-overlay {
       position: fixed;
       inset: 0;
@@ -710,7 +743,8 @@
     body.night-mode .break-countdown { color: #404040; }
     body.night-mode .streak-cell.completed,
     body.night-mode .day-bar-segment,
-    body.night-mode .cache-progress-fill { background: #166534; border-color: #14532d; }
+    body.night-mode .cache-progress-fill { background: #166534; border-color: #14532d; box-shadow: none; }
+    body.night-mode .streak-link.linked { background: #166534; box-shadow: none; }
 
     .hidden { display: none !important; }
   </style>
@@ -742,7 +776,7 @@
   <!-- Toast shown briefly when streak pill is clicked -->
   <div id="targetToast" class="target-toast">1 hour target</div>
 
-  <!-- VIEW 1: HOME (Only recent streak row up to last 14 days, pulsed to invite click) -->
+  <!-- VIEW 1: HOME (Linked 14-day streak row, pulsed to invite click) -->
   <div id="homeView" class="view home-view">
     <button id="homeStreakBtn" class="home-streak-trigger" title="Start translating">
       <div class="home-streak-row">
@@ -902,7 +936,7 @@
     </div>
   </div>
 
-  <!-- 30-second Break Blackout Overlay -->
+  <!-- Break Blackout Overlay (30s short / 2m long after 3 sessions) -->
   <div id="breakOverlay" class="break-overlay" aria-hidden="true">
     <p class="break-quote">Speed creates the illusion of progress, while slowness builds true mastery.</p>
     <span id="breakCountdown" class="break-countdown">30s</span>
@@ -926,6 +960,15 @@
       history: document.getElementById("historyBtn"),
       settings: document.getElementById("settingsBtn"),
     };
+    const inputEl = document.getElementById("inputText");
+
+    function isActivelyReading() {
+      return (
+        !document.hidden &&
+        !views.workspace.classList.contains("hidden") &&
+        inputEl.value.trim().length > 0
+      );
+    }
 
     function showView(name) {
       if (name !== "workspace" && window.__saveActiveTranslation) {
@@ -960,23 +1003,34 @@
       showView("workspace");
     });
 
-    // 10-Minute Focus Timer & 30s Fade-to-Black Break with Countdown + Quote
+    // 10-Minute Focus Timer: 30s break after sessions 1 & 2, 2-min break after every 3rd session
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
-      const BREAK_DURATION_SEC = 30;
+      const SHORT_BREAK_SEC = 30;
+      const LONG_BREAK_SEC = 2 * 60;
+      const SESSIONS_BEFORE_LONG_BREAK = 3;
       const FADE_MS = 3 * 1000;
 
       const fillEl = document.getElementById("focusTimerFill");
       const resetBtn = document.getElementById("focusTimerResetBtn");
       const overlayEl = document.getElementById("breakOverlay");
       const countdownEl = document.getElementById("breakCountdown");
-      const inputEl = document.getElementById("inputText");
 
       let elapsedSec = 0;
+      let completedSessions = 0;
       let inBreak = false;
       let fadeInTimeout = null;
       let countdownInterval = null;
       let resumeTimeout = null;
+
+      function formatBreakTime(sec) {
+        if (sec >= 60) {
+          const m = Math.floor(sec / 60);
+          const s = String(sec % 60).padStart(2, "0");
+          return `${m}:${s}`;
+        }
+        return `${sec}s`;
+      }
 
       function updateBar() {
         fillEl.style.width = `${Math.min(100, (elapsedSec / FOCUS_DURATION_SEC) * 100)}%`;
@@ -990,19 +1044,23 @@
 
       function startBreak() {
         inBreak = true;
-        let remaining = BREAK_DURATION_SEC;
-        countdownEl.textContent = `${remaining}s`;
+        completedSessions += 1;
+
+        const isLongBreak = completedSessions % SESSIONS_BEFORE_LONG_BREAK === 0;
+        let remaining = isLongBreak ? LONG_BREAK_SEC : SHORT_BREAK_SEC;
+        countdownEl.textContent = formatBreakTime(remaining);
         overlayEl.classList.add("active");
 
         fadeInTimeout = setTimeout(() => {
           countdownInterval = setInterval(() => {
             remaining -= 1;
-            countdownEl.textContent = `${Math.max(0, remaining)}s`;
+            countdownEl.textContent = formatBreakTime(Math.max(0, remaining));
             if (remaining <= 0) {
               clearInterval(countdownInterval);
               overlayEl.classList.remove("active");
               resumeTimeout = setTimeout(() => {
                 elapsedSec = 0;
+                if (isLongBreak) completedSessions = 0;
                 updateBar();
                 inBreak = false;
               }, FADE_MS);
@@ -1014,9 +1072,10 @@
       function resetTimer() {
         clearBreakTimers();
         overlayEl.classList.remove("active");
-        countdownEl.textContent = `${BREAK_DURATION_SEC}s`;
+        countdownEl.textContent = formatBreakTime(SHORT_BREAK_SEC);
         inBreak = false;
         elapsedSec = 0;
+        completedSessions = 0;
         updateBar();
       }
 
@@ -1028,8 +1087,8 @@
 
       setInterval(() => {
         if (inBreak) return;
-        if (!inputEl.value.trim()) {
-          if (elapsedSec !== 0) resetTimer();
+        if (!isActivelyReading()) {
+          if (!inputEl.value.trim() && elapsedSec !== 0) resetTimer();
           return;
         }
         elapsedSec += 1;
@@ -1038,7 +1097,7 @@
       }, 1000);
     })();
 
-    // Daily Streak (Starts at 1 day on first use, Home shows max 14 recent, History shows max 30 recent)
+    // Daily Streak & Usage Tracker (counts ONLY when text is in input box inside Workspace)
     (() => {
       const STORAGE_KEY = "st_usage_history_v1";
       const FIRST_USE_KEY = "st_first_use_date_v1";
@@ -1124,21 +1183,39 @@
       }
 
       function updateHomeStreak(data) {
-        const homeDays = getDaysSinceFirstUse(14);
         const totalDays = getDaysSinceFirstUse(30);
         homeStreakCount.textContent = `Day ${totalDays}`;
 
         homeStreakStrip.innerHTML = "";
-        for (let i = -(homeDays - 1); i <= 0; i++) {
+        const days = [];
+        for (let i = -13; i <= 0; i++) {
           const key = getTodayKey(i);
           const sec = data[key]?.seconds || 0;
+          days.push({
+            key,
+            sec,
+            completed: sec >= STREAK_GOAL_SEC,
+            isToday: i === 0
+          });
+        }
+
+        days.forEach((day, idx) => {
+          if (idx > 0) {
+            const link = document.createElement("div");
+            link.className = "streak-link";
+            if (days[idx - 1].completed && day.completed) {
+              link.classList.add("linked");
+            }
+            homeStreakStrip.appendChild(link);
+          }
+
           const cell = document.createElement("div");
           cell.className = "streak-cell";
-          if (sec >= STREAK_GOAL_SEC) cell.classList.add("completed");
-          if (i === 0) cell.classList.add("today");
-          cell.title = `${i === 0 ? "Today" : key}: ${formatDuration(sec)}`;
+          if (day.completed) cell.classList.add("completed");
+          if (day.isToday) cell.classList.add("today");
+          cell.title = `${day.isToday ? "Today" : day.key}: ${formatDuration(day.sec)}${day.completed ? " (Completed)" : ""}`;
           homeStreakStrip.appendChild(cell);
-        }
+        });
       }
 
       function renderStreakStrip(data) {
@@ -1238,8 +1315,9 @@
 
       window.__renderHistoryView = renderHistory;
 
+      // Only count reading time when Workspace is open AND text is in the input box
       function tickUsage() {
-        if (document.hidden) return;
+        if (!isActivelyReading()) return;
         const now = new Date();
         const key = getTodayKey(0);
         const minuteOfDay = now.getHours() * 60 + now.getMinutes();
@@ -1253,7 +1331,6 @@
 
         saveHistory(data);
         updateHomeStreak(data);
-        if (!views.history.classList.contains("hidden")) renderHistory();
       }
 
       ensureFirstUseDate();
