@@ -669,9 +669,31 @@
       opacity: 0;
       pointer-events: none;
       z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
       transition: opacity 3s ease-in-out;
     }
     .break-overlay.active { opacity: 1; pointer-events: auto; }
+    .break-quote {
+      max-width: 420px;
+      font-size: 16px;
+      line-height: 1.6;
+      font-weight: 400;
+      color: #8a8a8a;
+      letter-spacing: 0.01em;
+    }
+    .break-countdown {
+      font-size: 13px;
+      font-weight: 500;
+      color: #525252;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
 
     /* Night Mode */
     body.night-mode { color: #6e6e6e; }
@@ -684,6 +706,8 @@
     body.night-mode .focus-timer-fill { background: #5c5c5c; }
     body.night-mode .original { color: #5c5c5c; }
     body.night-mode .translated { color: #7d7d7d; }
+    body.night-mode .break-quote { color: #636363; }
+    body.night-mode .break-countdown { color: #404040; }
     body.night-mode .streak-cell.completed,
     body.night-mode .day-bar-segment,
     body.night-mode .cache-progress-fill { background: #166534; border-color: #14532d; }
@@ -879,7 +903,10 @@
   </div>
 
   <!-- 30-second Break Blackout Overlay -->
-  <div id="breakOverlay" class="break-overlay" aria-hidden="true"></div>
+  <div id="breakOverlay" class="break-overlay" aria-hidden="true">
+    <p class="break-quote">Speed creates the illusion of progress, while slowness builds true mastery.</p>
+    <span id="breakCountdown" class="break-countdown">30s</span>
+  </div>
 
   <script src="assets/js/custom.js"></script>
   <script>
@@ -933,43 +960,61 @@
       showView("workspace");
     });
 
-    // 10-Minute Focus Timer & 30s Fade-to-Black Break (runs only when text is in the input box)
+    // 10-Minute Focus Timer & 30s Fade-to-Black Break with Countdown + Quote
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
-      const BREAK_HOLD_MS = 30 * 1000;
+      const BREAK_DURATION_SEC = 30;
       const FADE_MS = 3 * 1000;
 
       const fillEl = document.getElementById("focusTimerFill");
       const resetBtn = document.getElementById("focusTimerResetBtn");
       const overlayEl = document.getElementById("breakOverlay");
+      const countdownEl = document.getElementById("breakCountdown");
       const inputEl = document.getElementById("inputText");
 
       let elapsedSec = 0;
       let inBreak = false;
-      let breakTimeout = null;
+      let fadeInTimeout = null;
+      let countdownInterval = null;
       let resumeTimeout = null;
 
       function updateBar() {
         fillEl.style.width = `${Math.min(100, (elapsedSec / FOCUS_DURATION_SEC) * 100)}%`;
       }
 
+      function clearBreakTimers() {
+        clearTimeout(fadeInTimeout);
+        clearInterval(countdownInterval);
+        clearTimeout(resumeTimeout);
+      }
+
       function startBreak() {
         inBreak = true;
+        let remaining = BREAK_DURATION_SEC;
+        countdownEl.textContent = `${remaining}s`;
         overlayEl.classList.add("active");
-        breakTimeout = setTimeout(() => {
-          overlayEl.classList.remove("active");
-          resumeTimeout = setTimeout(() => {
-            elapsedSec = 0;
-            updateBar();
-            inBreak = false;
-          }, FADE_MS);
-        }, FADE_MS + BREAK_HOLD_MS);
+
+        fadeInTimeout = setTimeout(() => {
+          countdownInterval = setInterval(() => {
+            remaining -= 1;
+            countdownEl.textContent = `${Math.max(0, remaining)}s`;
+            if (remaining <= 0) {
+              clearInterval(countdownInterval);
+              overlayEl.classList.remove("active");
+              resumeTimeout = setTimeout(() => {
+                elapsedSec = 0;
+                updateBar();
+                inBreak = false;
+              }, FADE_MS);
+            }
+          }, 1000);
+        }, FADE_MS);
       }
 
       function resetTimer() {
-        clearTimeout(breakTimeout);
-        clearTimeout(resumeTimeout);
+        clearBreakTimers();
         overlayEl.classList.remove("active");
+        countdownEl.textContent = `${BREAK_DURATION_SEC}s`;
         inBreak = false;
         elapsedSec = 0;
         updateBar();
