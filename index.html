@@ -1006,6 +1006,7 @@
     // 10-Minute Focus Timer:
     // - Pauses after 30s without prev/next sentence change, resumes on activity
     // - Blocks rapid double-presses/double-taps (400ms cooldown) & key-hold repeats
+    // - Ignores clicks/double-clicks inside sentence text so 2-click word search always works
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
       const IDLE_PAUSE_SEC = 30;
@@ -1060,11 +1061,29 @@
         }
       }
 
-      // Capture-phase guard intercepts double clicks/presses before custom.js listeners fire
+      function isTextOrActionTarget(target) {
+        if (!target || !target.closest) return false;
+        return Boolean(
+          target.closest("#originalSentence, #translatedSentence, #refreshBtn, #sentenceInput, #inputText")
+        );
+      }
+
+      // Capture-phase guard intercepts double clicks/presses ONLY on nav buttons/zones & arrow keys
       function guardDoubleNav(e) {
-        if (e.type === "keydown" && e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        // Never block clicks/double-clicks inside sentence text (used for 2-click word search)
+        if (isTextOrActionTarget(e.target)) return;
+
+        if (e.type === "keydown") {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          if (e.repeat) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return;
+          }
+        }
+
         const now = Date.now();
-        if (now - lastNavAt < NAV_COOLDOWN_MS || e.repeat) {
+        if (now - lastNavAt < NAV_COOLDOWN_MS) {
           e.preventDefault();
           e.stopImmediatePropagation();
           return;
