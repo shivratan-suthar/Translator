@@ -391,6 +391,11 @@
     }
     .tap-zone.left { left: 0; }
     .tap-zone.right { right: 0; }
+    .original,
+    .translated {
+      position: relative;
+      z-index: 3;
+    }
     .original {
       font-size: 15px;
       line-height: 1.6;
@@ -1006,11 +1011,12 @@
     // 10-Minute Focus Timer:
     // - Pauses after 30s without prev/next sentence change, resumes on activity
     // - Blocks rapid double-presses/double-taps (400ms cooldown) & key-hold repeats
-    // - Ignores clicks/double-clicks inside sentence text so 2-click word search always works
+    // - Delays left-zone single click (220ms) and cancels on dblclick so 2-click word search never conflicts
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
       const IDLE_PAUSE_SEC = 30;
       const NAV_COOLDOWN_MS = 400;
+      const SINGLE_CLICK_DELAY_MS = 220;
       const SHORT_BREAK_SEC = 30;
       const LONG_BREAK_SEC = 2 * 60;
       const SESSIONS_BEFORE_LONG_BREAK = 3;
@@ -1026,6 +1032,7 @@
       let idleSec = 0;
       let isPaused = false;
       let lastNavAt = 0;
+      let pendingLeftNav = null;
       let lastSentenceVal = sentenceInputEl.value;
       let completedSessions = 0;
       let inBreak = false;
@@ -1070,7 +1077,6 @@
 
       // Capture-phase guard intercepts double clicks/presses ONLY on nav buttons/zones & arrow keys
       function guardDoubleNav(e) {
-        // Never block clicks/double-clicks inside sentence text (used for 2-click word search)
         if (isTextOrActionTarget(e.target)) return;
 
         if (e.type === "keydown") {
@@ -1092,7 +1098,33 @@
         registerActivity();
       }
 
-      ["prevBtn", "nextBtn", "tapLeftZone", "tapRightZone"].forEach((id) => {
+      // Left tap zone: wait briefly to make sure it's not the start of a 2-click word search
+      const tapLeft = document.getElementById("tapLeftZone");
+      if (tapLeft) {
+        tapLeft.addEventListener("click", (e) => {
+          if (e.__allowLeftNav) return;
+          if (isTextOrActionTarget(e.target)) return;
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          clearTimeout(pendingLeftNav);
+          pendingLeftNav = setTimeout(() => {
+            pendingLeftNav = null;
+            const synthetic = new MouseEvent("click", { bubbles: true, cancelable: true });
+            synthetic.__allowLeftNav = true;
+            tapLeft.dispatchEvent(synthetic);
+            registerActivity();
+          }, SINGLE_CLICK_DELAY_MS);
+        }, true);
+
+        tapLeft.addEventListener("dblclick", () => {
+          clearTimeout(pendingLeftNav);
+          pendingLeftNav = null;
+        }, true);
+      }
+
+      ["prevBtn", "nextBtn", "tapRightZone"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener("click", guardDoubleNav, true);
       });
@@ -1133,6 +1165,8 @@
 
       function resetTimer() {
         clearBreakTimers();
+        clearTimeout(pendingLeftNav);
+        pendingLeftNav = null;
         overlayEl.classList.remove("active");
         countdownEl.textContent = formatBreakTime(SHORT_BREAK_SEC);
         inBreak = false;
