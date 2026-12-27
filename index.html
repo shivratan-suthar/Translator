@@ -1003,10 +1003,13 @@
       showView("workspace");
     });
 
-    // 10-Minute Focus Timer: pauses after 30s without prev/next sentence change, resumes on activity
+    // 10-Minute Focus Timer:
+    // - Pauses after 30s without prev/next sentence change, resumes on activity
+    // - Blocks rapid double-presses/double-taps (400ms cooldown) & key-hold repeats
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
       const IDLE_PAUSE_SEC = 30;
+      const NAV_COOLDOWN_MS = 400;
       const SHORT_BREAK_SEC = 30;
       const LONG_BREAK_SEC = 2 * 60;
       const SESSIONS_BEFORE_LONG_BREAK = 3;
@@ -1021,6 +1024,7 @@
       let elapsedSec = 0;
       let idleSec = 0;
       let isPaused = false;
+      let lastNavAt = 0;
       let lastSentenceVal = sentenceInputEl.value;
       let completedSessions = 0;
       let inBreak = false;
@@ -1056,16 +1060,25 @@
         }
       }
 
+      // Capture-phase guard intercepts double clicks/presses before custom.js listeners fire
+      function guardDoubleNav(e) {
+        if (e.type === "keydown" && e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const now = Date.now();
+        if (now - lastNavAt < NAV_COOLDOWN_MS || e.repeat) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        lastNavAt = now;
+        registerActivity();
+      }
+
       ["prevBtn", "nextBtn", "tapLeftZone", "tapRightZone"].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener("click", registerActivity);
+        if (el) el.addEventListener("click", guardDoubleNav, true);
       });
 
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          registerActivity();
-        }
-      });
+      document.addEventListener("keydown", guardDoubleNav, true);
 
       sentenceInputEl.addEventListener("input", registerActivity);
       sentenceInputEl.addEventListener("change", registerActivity);
