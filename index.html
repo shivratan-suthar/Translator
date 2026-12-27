@@ -280,7 +280,7 @@
       width: 0%;
       background: #787878;
       border-radius: 99px;
-      transition: width 1s linear;
+      transition: width 1s linear, opacity 0.25s ease;
     }
     .focus-timer-reset {
       background: transparent;
@@ -1003,9 +1003,10 @@
       showView("workspace");
     });
 
-    // 10-Minute Focus Timer: 30s break after sessions 1 & 2, 2-min break after every 3rd session
+    // 10-Minute Focus Timer: pauses after 30s without prev/next sentence change, resumes on activity
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
+      const IDLE_PAUSE_SEC = 30;
       const SHORT_BREAK_SEC = 30;
       const LONG_BREAK_SEC = 2 * 60;
       const SESSIONS_BEFORE_LONG_BREAK = 3;
@@ -1015,8 +1016,12 @@
       const resetBtn = document.getElementById("focusTimerResetBtn");
       const overlayEl = document.getElementById("breakOverlay");
       const countdownEl = document.getElementById("breakCountdown");
+      const sentenceInputEl = document.getElementById("sentenceInput");
 
       let elapsedSec = 0;
+      let idleSec = 0;
+      let isPaused = false;
+      let lastSentenceVal = sentenceInputEl.value;
       let completedSessions = 0;
       let inBreak = false;
       let fadeInTimeout = null;
@@ -1034,6 +1039,7 @@
 
       function updateBar() {
         fillEl.style.width = `${Math.min(100, (elapsedSec / FOCUS_DURATION_SEC) * 100)}%`;
+        fillEl.style.opacity = isPaused ? "0.35" : "1";
       }
 
       function clearBreakTimers() {
@@ -1041,6 +1047,28 @@
         clearInterval(countdownInterval);
         clearTimeout(resumeTimeout);
       }
+
+      function registerActivity() {
+        idleSec = 0;
+        if (isPaused) {
+          isPaused = false;
+          updateBar();
+        }
+      }
+
+      ["prevBtn", "nextBtn", "tapLeftZone", "tapRightZone"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", registerActivity);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          registerActivity();
+        }
+      });
+
+      sentenceInputEl.addEventListener("input", registerActivity);
+      sentenceInputEl.addEventListener("change", registerActivity);
 
       function startBreak() {
         inBreak = true;
@@ -1060,6 +1088,8 @@
               overlayEl.classList.remove("active");
               resumeTimeout = setTimeout(() => {
                 elapsedSec = 0;
+                idleSec = 0;
+                isPaused = false;
                 if (isLongBreak) completedSessions = 0;
                 updateBar();
                 inBreak = false;
@@ -1075,6 +1105,9 @@
         countdownEl.textContent = formatBreakTime(SHORT_BREAK_SEC);
         inBreak = false;
         elapsedSec = 0;
+        idleSec = 0;
+        isPaused = false;
+        lastSentenceVal = sentenceInputEl.value;
         completedSessions = 0;
         updateBar();
       }
@@ -1083,6 +1116,7 @@
 
       inputEl.addEventListener("input", () => {
         if (!inputEl.value.trim()) resetTimer();
+        else registerActivity();
       });
 
       setInterval(() => {
@@ -1091,6 +1125,21 @@
           if (!inputEl.value.trim() && elapsedSec !== 0) resetTimer();
           return;
         }
+
+        if (sentenceInputEl.value !== lastSentenceVal) {
+          lastSentenceVal = sentenceInputEl.value;
+          registerActivity();
+        }
+
+        idleSec += 1;
+        if (idleSec >= IDLE_PAUSE_SEC) {
+          if (!isPaused) {
+            isPaused = true;
+            updateBar();
+          }
+          return;
+        }
+
         elapsedSec += 1;
         updateBar();
         if (elapsedSec >= FOCUS_DURATION_SEC) startBreak();
