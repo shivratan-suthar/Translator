@@ -367,19 +367,21 @@
       position: relative;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       min-height: 0;
       margin-top: 10px;
     }
     .reader {
-      flex: 1;
+      flex: 0 0 auto;           /* shrinks tightly around the sentences */
+      margin: auto 0;           /* stays vertically centered */
+      max-height: 75%;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       gap: 16px;
-      padding: 8px 4px;
+      padding: 12px 6px;
       overflow-y: auto;
       position: relative;
-      z-index: 2;
+      z-index: 4;               /* strictly above tap zones */
     }
     .tap-zone {
       position: absolute;
@@ -394,7 +396,7 @@
     .original,
     .translated {
       position: relative;
-      z-index: 3;
+      z-index: 4;
     }
     .original {
       font-size: 15px;
@@ -435,7 +437,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      z-index: 3;
+      z-index: 5;
     }
     .refresh-btn:hover:not(:disabled) {
       color: #ffffff;
@@ -1011,12 +1013,11 @@
     // 10-Minute Focus Timer:
     // - Pauses after 30s without prev/next sentence change, resumes on activity
     // - Blocks rapid double-presses/double-taps (400ms cooldown) & key-hold repeats
-    // - Delays left-zone single click (220ms) and cancels on dblclick so 2-click word search never conflicts
+    // - Keeps #readerArea completely free from 1-click sentence shifts so 2-click word search never conflicts
     (() => {
       const FOCUS_DURATION_SEC = 10 * 60;
       const IDLE_PAUSE_SEC = 30;
       const NAV_COOLDOWN_MS = 400;
-      const SINGLE_CLICK_DELAY_MS = 220;
       const SHORT_BREAK_SEC = 30;
       const LONG_BREAK_SEC = 2 * 60;
       const SESSIONS_BEFORE_LONG_BREAK = 3;
@@ -1032,7 +1033,6 @@
       let idleSec = 0;
       let isPaused = false;
       let lastNavAt = 0;
-      let pendingLeftNav = null;
       let lastSentenceVal = sentenceInputEl.value;
       let completedSessions = 0;
       let inBreak = false;
@@ -1068,16 +1068,22 @@
         }
       }
 
-      function isTextOrActionTarget(target) {
+      function isInsideReaderBox(target) {
         if (!target || !target.closest) return false;
         return Boolean(
-          target.closest("#originalSentence, #translatedSentence, #refreshBtn, #sentenceInput, #inputText")
+          target.closest("#readerArea, #refreshBtn, #sentenceInput, #inputText")
         );
       }
 
-      // Capture-phase guard intercepts double clicks/presses ONLY on nav buttons/zones & arrow keys
+      // Block clicks inside the sentence show box from ever shifting sentences,
+      // and keep the 400ms double-press cooldown on nav buttons, tap zones & arrow keys.
       function guardDoubleNav(e) {
-        if (isTextOrActionTarget(e.target)) return;
+        if (isInsideReaderBox(e.target)) {
+          if (e.type === "click") {
+            e.stopPropagation();
+          }
+          return;
+        }
 
         if (e.type === "keydown") {
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -1098,33 +1104,7 @@
         registerActivity();
       }
 
-      // Left tap zone: wait briefly to make sure it's not the start of a 2-click word search
-      const tapLeft = document.getElementById("tapLeftZone");
-      if (tapLeft) {
-        tapLeft.addEventListener("click", (e) => {
-          if (e.__allowLeftNav) return;
-          if (isTextOrActionTarget(e.target)) return;
-
-          e.preventDefault();
-          e.stopImmediatePropagation();
-
-          clearTimeout(pendingLeftNav);
-          pendingLeftNav = setTimeout(() => {
-            pendingLeftNav = null;
-            const synthetic = new MouseEvent("click", { bubbles: true, cancelable: true });
-            synthetic.__allowLeftNav = true;
-            tapLeft.dispatchEvent(synthetic);
-            registerActivity();
-          }, SINGLE_CLICK_DELAY_MS);
-        }, true);
-
-        tapLeft.addEventListener("dblclick", () => {
-          clearTimeout(pendingLeftNav);
-          pendingLeftNav = null;
-        }, true);
-      }
-
-      ["prevBtn", "nextBtn", "tapRightZone"].forEach((id) => {
+      ["prevBtn", "nextBtn", "tapLeftZone", "tapRightZone"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.addEventListener("click", guardDoubleNav, true);
       });
@@ -1165,8 +1145,6 @@
 
       function resetTimer() {
         clearBreakTimers();
-        clearTimeout(pendingLeftNav);
-        pendingLeftNav = null;
         overlayEl.classList.remove("active");
         countdownEl.textContent = formatBreakTime(SHORT_BREAK_SEC);
         inBreak = false;
